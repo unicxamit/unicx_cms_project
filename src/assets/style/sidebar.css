@@ -109,14 +109,14 @@ hr{
 
 /* Open state */
 .dropdown.open {
-  height: 120px; /* adjust as needed */
+  height: 180px; /* adjust as needed */
 }
 
 /* Dropdown items */
 .dropdown_item {
   display: block;
 
-  padding: 8px 10px;
+  padding: 10px 10px;
   margin: 3px 0;
   border-radius: 10px;
     text-decoration: none;

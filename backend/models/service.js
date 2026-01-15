@@ -14,7 +14,7 @@ name:{
  order_index: {
       type: Number,
       unique:true,
-      default: 0,
+    //   default: 0,
       index: true
     },
 subcategory:[{

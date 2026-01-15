@@ -14,7 +14,7 @@ const Sub_category = () => {
   const [category,setCategory]=useState([])
   const [formData, setFormData] = useState({
     category: "",
-   order_index: 0,
+  //  order_index: 0,
     name: "",
     status: "active",
   });
@@ -248,7 +248,7 @@ const handleToggleStatus = async (id) => {
   return (
     <div className="category-container">
 <div className="container-wrapper">
-    <Link to="/admin/services/order">order</Link>
+    {/* <Link to="/admin/services/order">order</Link> */}
         <h3 className="heading_category">SubCategory Management</h3>
 
 <div className="d-flex justify-content-between custom_heading">
@@ -314,53 +314,58 @@ const handleToggleStatus = async (id) => {
             <th width="">Actions</th>
           </tr>
         </thead>
-        <tbody>
-          {subCategories.map((subCat, index) => {
-          
-  const categoryName = subCat?.category?.[0]?.name || "-";
+       <tbody>
+  {loading || categories.length === 0 ? (
+    <tr>
+      <td colSpan="7" style={{ textAlign: "center" }}>
+        <div className="loader">Loading...</div>
+      </td>
+    </tr>
+  ) : (
+    subCategories.map((subCat, index) => {
+      const categoryName = subCat?.category?.[0]?.name || "-";
 
-            return (
-              <tr key={subCat._id}>
-                 <td><input class="form-check-input" type="checkbox" value="" /></td>
-                <td>{index + 1}</td>
-                <td>{subCat.name}</td>
-                <td>{categoryName}</td>
-  <td>
+      return (
+        <tr key={subCat._id}>
+          <td>
+            <input className="form-check-input" type="checkbox" />
+          </td>
+          <td>{index + 1}</td>
+          <td>{subCat.name}</td>
+          <td>{categoryName}</td>
+
+          <td>
             <label className="switch">
-    <input
-      type="checkbox"
-      checked={subCat.status === "active"}
-      onChange={() => handleToggleStatus(subCat._id)}
-    />
-    <span className="slider"></span>
-  </label>
-</td>
+              <input
+                type="checkbox"
+                checked={subCat.status === "active"}
+                onChange={() => handleToggleStatus(subCat._id)}
+              />
+              <span className="slider"></span>
+            </label>
+          </td>
 
-                <td className="action_button">
-                  <div
-                   className="edit"
-                    onClick={() => openEditModal(subCat)}
-                  >
-                    <FaRegEdit size={18}/>
-                  </div>
-                  <div
-                    className="delete"
-                    onClick={() => handleDelete(subCat._id)}
-                  >
-                  <MdDeleteOutline size={18}/>
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-          {subCategories.length === 0 && (
-            <tr>
-              <td colSpan="5" className="text-center">
-                No subcategories found.
-              </td>
-            </tr>
-          )}
-        </tbody>
+          <td className="action_button">
+            <div
+              className="edit"
+              onClick={() => openEditModal(subCat)}
+            >
+              <FaRegEdit size={18} />
+            </div>
+
+            <div
+              className="delete"
+              onClick={() => handleDelete(subCat._id)}
+            >
+              <MdDeleteOutline size={18} />
+            </div>
+          </td>
+        </tr>
+      );
+    })
+  )}
+</tbody>
+
       </table>
 
       {/* Modal */}
@@ -388,14 +393,7 @@ const handleToggleStatus = async (id) => {
             value={formData.name}
             onChange={handleChange}
           />
-            <input
-            className="form-control "style={{marginTop:"1rem", marginBottom:"2rem"}}
-            type="number"
-            name="order_index"
-            placeholder="SubCategory order_index"
-            value={formData.order_index}
-            onChange={handleChange}
-          />
+          
 <div className="position-relative  "style={{ marginBottom:"2rem"}}>
   <div className="d-flex gap-2">
     <div
@@ -413,7 +411,7 @@ const handleToggleStatus = async (id) => {
       ref={inputRef}
       type="text"
       className="form-control"
-      placeholder="Search or select category"
+      placeholder="Search or select category name"
       value={categorySearch}
       onChange={(e) => {
         setCategorySearch(e.target.value);

@@ -9,7 +9,7 @@ const subCategorySchema= new mongoose.Schema({
      order_index: {
       type: Number,
       unique:true,
-      default: 0,
+    //   default: 0,
       index: true
     },
     category:[{

@@ -15,7 +15,7 @@ const SubSubCategory = () => {
   const [formData, setFormData] = useState({
     category: "",
    subcategory: "",
-    order_index: 0,
+    // order_index: 0,
     name: "",
     status: "active",
   });
@@ -457,12 +457,8 @@ value={filterCategory}
     Add 
   </div>
 </div>
-
-
-
-  
       {/* Table */}
-      <table className="table table-bordered table-striped custom-table mt-5">
+     <table className="table table-bordered table-striped custom-table mt-5">
         <thead className="table-primary">
           <tr>
             <th><input class="form-check-input" type="checkbox" value="" /></th>
@@ -474,6 +470,12 @@ value={filterCategory}
             <th width="180">Actions</th>
           </tr>
         </thead>
+         {loading && subSubCategories.length === 0 ?(
+         
+      <div colSpan="5" align="center">
+        <div className="loader">Loading...</div>
+     
+    </div>):(
           <tbody>
           {finalFiltered.map((item, index) => {
              const categoryName = item?.category?.[0]?.name || "-";
@@ -497,7 +499,6 @@ value={filterCategory}
     <span className="slider"></span>
   </label>
 </td>
-
                 <td className="action_button">
                   <div  className="edit" onClick={() => openEditModal(item)}>
                      <FaRegEdit size={18}/>
@@ -508,15 +509,9 @@ value={filterCategory}
                   >
                  <MdDeleteOutline size={18}/>
                   </div>
-                  {/* <i class="bi bi-pencil-fill"></i> */}
+                 
                       <div
   className="edit"
-  // onClick={() =>
-  //   navigate(
-  //     `/admin/services/services_details/${item._id}`,
-   
-  //   )
-  // }
 
   onClick={() => {
   navigate(
@@ -537,15 +532,10 @@ value={filterCategory}
             );
           })}
 
-          {subSubCategories.length === 0 && (
-            <tr>
-              <td colSpan="6" className="text-center">
-                No Sub-Sub Categories Found
-              </td>
-            </tr>
-          )}
-        </tbody>
+         
+        </tbody>) }
       </table>
+      
 
       {/* Modal */}
       <Modal
@@ -568,15 +558,6 @@ value={filterCategory}
             value={formData.name}
             onChange={handleChange}
           />
-<input
-            className="form-control "style={{marginTop:"2rem", marginBottom:"2rem"}}
-type="number"
-            name="order_index"
-            placeholder="service order_index"
-            value={formData.order_index}
-            onChange={handleChange}
-          />
-  {/* ➕ Icon (ALWAYS visible) */}
 
 
   {/* Category Select */}
@@ -724,16 +705,6 @@ type="number"
      </Button>
   </div>
 )}
-
-                    {/* Status */}
-                    
-
-  
-
-          {/* SubCategory Select */}
-          
-          {/* Sub-SubCategory Name */}
-          
 
           {/* Status */}
           <select

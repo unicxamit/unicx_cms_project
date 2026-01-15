@@ -1479,16 +1479,18 @@ console.log(res,"updated category")
       } else {
         // CREATE CATEGORY
         const res = await addCategory({
-          category_name: value,
+          name: value,
         });
 
         const newCategory = res.data?.category || res.category;
 
         setData(prev => ({
           ...prev,
+          
           categories: [
             ...prev.categories,
             {
+              category_name: newCategory.category_name || newCategory.name,
               ...newCategory,
               subcategories: [],
             },
@@ -1537,6 +1539,7 @@ console.log(res,"updated category")
             cat.category_id === catId
               ? {
                   ...cat,
+                  sub_category_name: newSub.sub_category_name || newSub.name,
                   subcategories: [
                     ...cat.subcategories,
                     { ...newSub, services: [] },
@@ -1586,7 +1589,7 @@ console.log(res,"updated category")
          subcategory: subId,
           name: value,
         });
-
+console.log(res,"response data")
         const newService = res.data?.service || res.service;
 
         setData(prev => ({
@@ -1599,6 +1602,7 @@ console.log(res,"updated category")
                     sub.sub_category_id === subId
                       ? {
                           ...sub,
+                          title: newService.title || newService.name,
                           services: [...sub.services, newService],
                         }
                       : sub
@@ -1634,7 +1638,7 @@ console.log(res,"updated category")
       <Droppable droppableId="categories" type="CATEGORY">
         {(provided) => (
           <div {...provided.droppableProps} ref={provided.innerRef}>
-            {data.categories.map((cat, cIdx) => (
+            {/* {data.categories.map((cat, cIdx) => (
               <Draggable
                 draggableId={`cat-${cat.category_id}`}
                 index={cIdx}
@@ -1704,7 +1708,7 @@ console.log(res,"updated category")
                       </div>
                     </div>
 
-                    {/* SUBCATEGORY DROPPABLE */}
+                  
                     {openIds.includes(cat.category_id) && (
                       <Droppable
                         droppableId={`sub-${cat.category_id}`}
@@ -1820,8 +1824,7 @@ console.log(res,"updated category")
                                             
                                           </tr>
              
-                                          {/* SERVICES TABLE */}
-                                          {/* SERVICES DOCUMENTATION STYLE */}
+                                        
 {openIdssubcategory.includes(sub.sub_category_id) && (
   <Droppable
     droppableId={`srv-${sub.sub_category_id}`}
@@ -1836,10 +1839,7 @@ console.log(res,"updated category")
             ref={provided.innerRef}
             {...provided.droppableProps}
           >
-            {/* HEADER */}
-         
-
-            {/* SERVICE LIST */}
+           
             <div className="services-list">
 
               {sub.services.map((ser, i) => {
@@ -1954,9 +1954,7 @@ console.log(res,"updated category")
                               </table>
                             </div>
 
-                            {/* <button className="add-link green">
-                              <Plus /> New Subcategory
-                            </button> */}
+                           
  <button onClick={() => openCreateModal("sub_category", cat.category_id)}>
   New Subcategory
 </button>
@@ -1967,7 +1965,301 @@ console.log(res,"updated category")
                   </div>
                 )}
               </Draggable>
-            ))}
+            ))} */}
+
+
+            {/* add new code here  */}
+{loading || data.categories.length === 0 ? (
+  <div style={{ textAlign: "center", padding: "2rem" }}>
+    <div className="loader">Loading...</div>
+  </div>
+) : (
+  data.categories.map((cat, cIdx) => (
+    <Draggable
+      draggableId={`cat-${cat.category_id}`}
+      index={cIdx}
+      key={cat.category_id}
+    >
+      {(provided) => (
+        <div
+          ref={provided.innerRef}
+          {...provided.draggableProps}
+          {...provided.dragHandleProps}
+          className="category-card"
+        >
+          {/* CATEGORY ROW */}
+          <div
+            className="category-row"
+            onClick={() => toggleOpen(cat.category_id)}
+          >
+            <div className="left">
+              <div>
+                {openIds.includes(cat.category_id) ? (
+                  <IoChevronUpOutline size={18} />
+                ) : (
+                  <ChevronRight size={18} />
+                )}
+              </div>
+
+              <div className="category_heading">
+                <h2 className="category_name">
+                  {cat.category_name}
+                </h2>
+              </div>
+            </div>
+
+            <div className="right d-flex" style={{ columnGap: "1rem" }}>
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={cat.status === "active"}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={() =>
+                    handleToggleStatus(cat.category_id)
+                  }
+                />
+                <span></span>
+              </label>
+
+              <div
+                className="edit"
+                onClick={() =>
+                  openEditModal({
+                    type: "category",
+                    catId: cat.category_id,
+                    value: cat.category_name,
+                  }) || setShowEditModal(true)
+                }
+              >
+                <FaRegEdit size={15} />
+              </div>
+
+              <div
+                className="delete"
+                onClick={() =>
+                  handledeleteCategory(cat.category_id)
+                }
+              >
+                <MdDeleteOutline size={15} />
+              </div>
+            </div>
+          </div>
+
+          {/* SUBCATEGORY */}
+          {openIds.includes(cat.category_id) && (
+            <Droppable
+              droppableId={`sub-${cat.category_id}`}
+              type="SUBCATEGORY"
+            >
+              {(provided) => (
+                <div
+                  ref={provided.innerRef}
+                  {...provided.droppableProps}
+                  className="subcategory-wrap"
+                >
+                  <table className="my-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: "40%" }}>
+                          Subcategory
+                        </th>
+                        <th>Status</th>
+                        <th style={{ textAlign: "center" }}>
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {cat.subcategories.map((sub, sIdx) => (
+                        <Draggable
+                          draggableId={`sub-${sub.sub_category_id}`}
+                          index={sIdx}
+                          key={sub.sub_category_id}
+                        >
+                          {(provided) => (
+                            <>
+                              <tr
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                className={
+                                  sub.status !== "active"
+                                    ? "inactive-row"
+                                    : ""
+                                }
+                                onClick={() =>
+                                  toggleOpenSubcategory(
+                                    sub.sub_category_id
+                                  )
+                                }
+                              >
+                                <td>
+                                  {sub.sub_category_name}
+                                </td>
+
+                                <td>
+                                  <label className="switch">
+                                    <input
+                                      type="checkbox"
+                                      checked={
+                                        sub.status === "active"
+                                      }
+                                      onClick={(e) =>
+                                        e.stopPropagation()
+                                      }
+                                      onChange={() =>
+                                        handleToggleStatus(
+                                          cat.category_id,
+                                          sub.sub_category_id
+                                        )
+                                      }
+                                    />
+                                    <span></span>
+                                  </label>
+                                </td>
+
+                                <td
+                                  style={{
+                                    textAlign: "center",
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    gap: "1rem",
+                                  }}
+                                >
+                                  <span
+                                    className="edit"
+                                    onClick={() =>
+                                      openEditModal({
+                                        type: "sub_category",
+                                        catId:
+                                          cat.category_id,
+                                        subId:
+                                          sub.sub_category_id,
+                                        value:
+                                          sub.sub_category_name,
+                                      }) ||
+                                      setShowEditModal(true)
+                                    }
+                                  >
+                                    <FaRegEdit size={15} />
+                                  </span>
+
+                                  <span
+                                    className="delete"
+                                    onClick={() =>
+                                      handledeleteSubCategory(
+                                        cat.category_id,
+                                        sub.sub_category_id
+                                      )
+                                    }
+                                  >
+                                    <MdDeleteOutline size={15} />
+                                  </span>
+                                </td>
+                              </tr>
+
+                              {/* SERVICES */}
+                              {openIdssubcategory.includes(
+                                sub.sub_category_id
+                              ) && (
+                                <Droppable
+                                  droppableId={`srv-${sub.sub_category_id}`}
+                                  type="SERVICE"
+                                >
+                                  {(provided) => (
+                                    <tr>
+                                      <td colSpan="3">
+                                        <div
+                                          ref={provided.innerRef}
+                                          {...provided.droppableProps}
+                                          className="services-block"
+                                        >
+                                          {sub.services.map(
+                                            (ser, i) => (
+                                              <Draggable
+                                                draggableId={`srv-${ser.id}`}
+                                                index={i}
+                                                key={ser.id}
+                                              >
+                                                {(provided) => (
+                                                  <div
+                                                    ref={
+                                                      provided.innerRef
+                                                    }
+                                                    {...provided.draggableProps}
+                                                    {...provided.dragHandleProps}
+                                                    className="service-item"
+                                                  >
+                                                    <div className="dot"></div>
+
+                                                    <div
+                                                      style={{
+                                                        flex: 1,
+                                                      }}
+                                                    >
+                                                      {ser.title}
+                                                    </div>
+
+                                                    <label className="switch">
+                                                      <input
+                                                        type="checkbox"
+                                                        checked={
+                                                          ser.status ===
+                                                          "active"
+                                                        }
+                                                        onChange={() =>
+                                                          handleToggleStatus(
+                                                            cat.category_id,
+                                                            sub.sub_category_id,
+                                                            ser.id
+                                                          )
+                                                        }
+                                                      />
+                                                      <span></span>
+                                                    </label>
+                                                  </div>
+                                                )}
+                                              </Draggable>
+                                            )
+                                          )}
+
+                                          {provided.placeholder}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  )}
+                                </Droppable>
+                              )}
+                            </>
+                          )}
+                        </Draggable>
+                      ))}
+
+                      {provided.placeholder}
+                    </tbody>
+                  </table>
+
+                  <button
+                    onClick={() =>
+                      openCreateModal(
+                        "sub_category",
+                        cat.category_id
+                      )
+                    }
+                  >
+                    New Subcategory
+                  </button>
+                </div>
+              )}
+            </Droppable>
+          )}
+        </div>
+      )}
+    </Draggable>
+  ))
+)}
+
             {provided.placeholder}
           </div>
         )}

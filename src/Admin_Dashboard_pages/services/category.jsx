@@ -23,7 +23,7 @@ const [showModal, setShowModal] = useState(false);
 const [formData, setFormData] = useState({
    name:"",
    status:"Active",
-   order_index:0,
+  //  order_index:0,
 });
 
 // ---------- FETCH ----------
@@ -32,7 +32,7 @@ const fetchCategories = async () => {
 
   try {
     const data = await getCategories();
-
+// console.log(data.category,"category get")
     setCategories(data.category);   // 👈 correct
   } catch (err) {
     setMessage('Failed to fetch categories');
@@ -328,7 +328,14 @@ const filteredCategories = categories?.filter(cat =>
   </thead>
 
   <tbody>
-    {filteredCategories?.map((cat, index) => (
+  {loading && filteredCategories?.length === 0 ? (
+    <tr>
+      <td colSpan="5" align="center">
+        <div className="loader">Loading...</div>
+      </td>
+    </tr>
+  )  : (
+    filteredCategories.map((cat, index) => (
       <tr key={cat._id}>
         <td>
           <input
@@ -363,8 +370,10 @@ const filteredCategories = categories?.filter(cat =>
           </div>
         </td>
       </tr>
-    ))}
-  </tbody>
+    ))
+  )}
+</tbody>
+
 </table>
 
     <Modal
@@ -388,14 +397,7 @@ const filteredCategories = categories?.filter(cat =>
           value={formData.name}
           onChange={handleChange}
         />
-         <input
-  type="number"
-  name="order_index"
-  className="form-control mb-4 mt-4"
-  value={formData.order_index}
-  onChange={handleChange}
-/>
-
+    
 
 <select
   className="form-select"

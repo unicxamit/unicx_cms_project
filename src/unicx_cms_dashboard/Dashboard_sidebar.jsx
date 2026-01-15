@@ -3,12 +3,12 @@ import { MdChevronRight, MdMiscellaneousServices, MdOutlineDashboard } from "rea
 import { RiAccountCircleLine } from "react-icons/ri";
 import { MdDashboard } from "react-icons/md";
 import { FaQ } from "react-icons/fa6";
-import { NavLink } from "react-router-dom";
+import { NavLink,useNavigate } from "react-router-dom";
 // import "../assets/style/sidebar.css"
 import "../assets/style/sidebar.css";
 const Dashboard_sidebar = () => {
   const [Datapost, setDataPost] = useState(false);
-
+const navigate=useNavigate();
   // const [sidebarOpen, setSidebarOpen] = useState(true);
   // const [darkMode, setDarkMode] = useState(false);
   // const [activeMenu, setActiveMenu] = useState(null);
@@ -16,6 +16,10 @@ const Dashboard_sidebar = () => {
   // const toggleSubMenu = (index) => {
   //   setActiveMenu(activeMenu === index ? null : index);
   // };
+  const handleOpenManue=()=>{
+     setDataPost(!Datapost)
+     navigate("/admin/services/order")
+  }
 
   return (
     <aside className="sidebar_left">
@@ -33,10 +37,10 @@ const Dashboard_sidebar = () => {
         {/* Services dropdown */}
         <div
           className="menu_item dropdown_header"
-          onClick={() => setDataPost(!Datapost)}
+          onClick={handleOpenManue}
         >
           <MdMiscellaneousServices size={18} />
-          <span>Services</span>
+          <span >Services</span>
           <MdChevronRight
             size={22}
             className={`arrow ${Datapost ? "rotate" : ""}`}
@@ -48,7 +52,9 @@ const Dashboard_sidebar = () => {
           <NavLink to="/admin/services/category" className="dropdown_item">
             Category
           </NavLink>
-
+   {/* <NavLink to="/admin/services/order" className="dropdown_item" >
+             service_orders
+          </NavLink> */}
           <NavLink to="/admin/services/sub-category" className="dropdown_item">
             SubCategory
           </NavLink>
@@ -56,10 +62,11 @@ const Dashboard_sidebar = () => {
           <NavLink to="/admin/services/sub-sub-services" className="dropdown_item">
             Services
           </NavLink>
+          
         </div>
 
         {/* Normal menu */}
-        <NavLink to="/admin/services/blocks" className="menu_item">
+        <NavLink to="/admin/services/blocks" className="menu_item" >
           <RiAccountCircleLine size={22} /> <span>Blocks</span>
         </NavLink>
 
