@@ -1,0 +1,274 @@
+*{
+  margin:0;
+  padding:0;
+  /* box-sizing: border-box; */
+}
+body{
+  font-family: 'Times New Roman', Times, serif;
+}
+/* Use variables everywhere */
+.category-container {
+    background-color:white;
+    height:120vh;
+    padding:1rem;
+    border-radius:0.2rem;
+    padding:4rem 0 0 0 ;
+}
+.container-wrapper{
+  /* width: 100%; */
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.form-control{
+  height: 40px !important;
+    font-size: 18px !important;
+  font-weight: 400 !important;
+}
+.form-select{
+  height: 40px !important;
+  font-size: 17px !important;
+  font-weight: 400 !important;
+  color:#333;
+}
+.border-radius{
+  border-radius: 1rem !important; 
+  border: 2px solid #0043a0 !important;
+}
+/* .table-dark{
+  background-color: #b7d5fe !important;
+} */
+
+/* Outer table card look */
+.custom-table {
+  border-radius: 12px !important;
+  overflow: hidden;     /* keeps rounded borders */
+  /* background-color: #ffffff; */
+ 
+}
+.form-check-input{
+width: 26px !important;
+height: 24px !important;
+
+}
+.heading_category{
+  text-align: left;
+  margin-bottom: 3rem;
+  margin-left:0.5rem ;
+  font-weight: 600;
+  color:#374151
+}
+/* Header color override */
+.custom-table thead.table-primary {
+  background-color:#b7d5fe !important;
+  color: white !important;
+   /* border: 1px solid #002c85 !important; */
+}
+
+/* Header text style */
+.custom-table thead th {
+  font-weight: 500 !important;
+  font-size: 16px;
+  padding: 14px !important;
+}
+
+
+/* Cells */
+.custom-table tbody td {
+  padding: 12px;
+  /* font-size: 16px !important; */
+ font-weight: 400;
+  color: #333 !important;
+}
+
+
+
+.edit {
+width:30px;
+    height:25px;
+color:white;
+    /* background-color:#b7d5fe; */
+    background-color: #1774fd;
+display:flex;
+    justify-content:center;
+    align-items:center;
+ border-radius:0.3rem;
+ cursor: pointer;
+}
+
+.edit:hover{
+  background-color: #4c6d9b;
+}
+
+.add_button{
+  width:30px;
+    height:28px;
+    margin-top: 0.5rem;
+color:white;
+    background-color:#1967d2;
+    text-align: center;
+display:flex;
+    justify-content:center;
+    align-items:center;
+ border-radius:0.3rem;
+ cursor: pointer;
+}
+.add_button:hover{
+  background-color: #052b64;
+}
+.edit_modal{
+  background-color: #b7d5fe !important;
+  color:#2f4675 !important;
+  border-color:#b7d5fe !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+.delete {
+width:30px;
+    height:25px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background-color:#f75a5b;
+    color:white;
+    border-radius:0.3rem;
+}
+.delete:hover{
+  background-color: #c02e2e;
+}
+td.action_button {
+display:flex;
+column-gap:1rem;
+justify-content:center;
+}
+table thead th {
+border-bottom: 0.0625rem solid #EEEEEE;
+    border-bottom-color: rgb(238, 238, 238);
+  /* text-transform: capitalize; */
+  font-size: 1.2rem;
+  white-space: nowrap;
+  font-weight: 500;
+  /* letter-spacing: 0.0313rem; */
+  border-color: #DBDBDB !important;
+
+
+  color: #374151;
+
+  letter-spacing: .05em;
+  /* padding: .75rem 1rem; */
+  /* text-align: center; */
+  text-transform: uppercase;
+}
+
+.custom_heading.d-flex.justify-content-between {
+padding:1rem 0.8rem 0 0.8rem;
+/* border:1px solid blue; */
+border-radius: 0.5rem;
+box-shadow: 0 5px 5px 10px #fdf9f9;
+}
+
+.mb-3.create_button {
+    background-color:#1967d2;
+    color:white;
+    border-radius:0.4rem;
+    width:80px;
+    height:35px;
+display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:1rem;
+  font-weight:500;
+  cursor: pointer;
+}
+
+.mb-3.create_button:hover{
+  background-color: #0043a0;
+}
+
+/* Custom modal size */
+.modal-custom .modal-dialog {
+  max-width: 900px;  
+  width: 90%;         
+}
+
+.modal-custom .modal-content {
+  height: 50vh;       /* height */
+  max-height: 50vh;
+ 
+}
+
+
+/* Ensure modal is centered properly */
+.modal-custom .modal-content {
+         
+  /* border-radius: 12px;      */
+  overflow-y: auto;        
+  background: #ffffff;
+}
+
+/* Optional — padding + shadow */
+.modal-custom .modal-body {
+  overflow-y: auto;  
+}
+
+.modal-custom .modal-header,
+.modal-custom .modal-footer {
+  padding: 15px 20px;
+}
+
+
+/* toggle button  */
+/* From Uiverse.io by RaspberryBee */ 
+/* The switch - the box around the slider */
+.switch {
+  font-size: 17px;
+  position: relative;
+  display: inline-block;
+  width: 2.7em;
+  height: 1.3em;
+}
+
+/* Hide default HTML checkbox */
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The slider */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgb(182, 182, 182);
+  transition: .4s;
+  border-radius: 10px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: .7em;
+  width: .7em;
+  border-radius: 3px;
+  left: 0.1em;
+  bottom: 0.3em;
+  transform: rotate(270deg);
+  background-color: rgb(255, 255, 255);
+  transition: .4s;
+}
+
+.switch input:checked + .slider {
+  background-color: #21cc4c;
+}
+
+.switch input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+.switch input:checked + .slider:before {
+  transform: translateX(1.5em);
+}

@@ -1,0 +1,375 @@
+/* MAIN DASHBOARD WRAPPER */
+.dashboard {
+  /* width: 100%; */
+  /* height: 100vh; */
+  background-color: var(--bg);
+  /* overflow: hidden; */
+}
+
+/* GRID LAYOUT */
+.dashboard_both_sidebar {
+/* display: flex;
+column-gap: 2rem; */
+display: grid;
+grid-template-columns: 260px 1fr;
+
+  /* height: 100%; */
+}
+.dashboard_content{
+    padding:1rem 1rem 0 1rem;
+}
+
+
+.tabbar{
+    width: 100%;
+    height: 10%;
+    background-color: #1e293b;
+    color:var(--text);
+    padding:0.5rem;
+}
+
+.tab_bar_manu{
+display: flex;
+    justify-content: space-between;
+    
+}
+
+.right_tabbar {
+  display:flex;
+  column-gap:1rem;
+  justify-content:center;
+  align-items: center;
+}
+
+.super-admin-login{
+    display: flex;
+    column-gap: 0.5rem;
+}
+
+.right_tabbar_icons {
+  display:flex;
+column-gap:1rem;
+}
+
+.middle_tabbar {
+    width: 20%;
+    height: 32px;              /* fixed height */
+    border: 1px solid var(--border-color);    /* lighter border */
+    border-radius: 2rem;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    margin-top: 0.5rem;
+   
+    background-color: var(--bg);
+    
+}
+
+.middle_tabbar input {
+    width: 100%;
+    text-align: center;
+    height: 100%;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color:var(--text);
+    background: transparent;
+}
+
+.users_icons{
+    color:var(--text)
+}
+:root {
+  --primary: #665dd1;
+  --primary-hover: #554bbd;
+  --bg-main: #f8fafc;
+  --border-color: #e2e8f0;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+
+/* Layout */
+.dashboard-root {
+  min-height: 100vh;
+}
+
+.top-navbar {
+  height: 64px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.dashboard-main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 32px;
+}
+.btn-add-tab{
+    width: 5%;
+    height: 20%;
+    padding: 0.8rem 0.5rem;
+    border-radius: 1rem;
+}
+/* Tabs */
+.tabbar-container {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+  margin-top: 1rem;
+}
+
+.tab-strip {
+  display: flex;
+  gap: 6px;
+  background: var(--bg);
+  padding: 6px;
+  border-radius: 14px;
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tab-button.active {
+  background: white;
+  color:black;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.tab-button svg {
+  flex-shrink: 0;
+}
+
+.close-icon {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+/* Buttons */
+.btn-add {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Content */
+.content-card {
+  background:var(--bg);
+  border-radius: 24px;
+  padding: 32px;
+  min-height: 450px;
+  border: 1px solid var(--border-color);
+}
+
+/* Views */
+.admin-view {
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+.view-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.grid-card {
+  height: 90px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+/* Modal */
+/* =========================
+   ADD TAB MODAL STYLES
+========================= */
+
+/* Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 65, 160, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Modal Box */
+.modal-content {
+  width: 420px;
+  max-width: 92%;
+  background: var(--bg);
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  animation: scaleIn 0.2s ease;
+}
+
+/* Header */
+.modal-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.modal-header svg {
+  cursor: pointer;
+  color: #64748b;
+}
+
+/* Custom list form */
+.custom-list-form {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  gap: 10px;
+}
+
+.custom-list-form input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+ 
+  font-size: 14px;
+  outline: none;
+}
+
+/* .custom-list-form input:focus {
+  border-color: #665dd1;
+  color:white;
+} */
+
+/* Reuse add button style */
+.custom-list-form button {
+  background: #665dd1;
+  border: none;
+  border-radius: 10px;
+  padding: 0 14px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+/* List container */
+.modal-content > button,
+.modal-item {
+  width: calc(100% - 32px);
+  margin: 8px 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+/* Left content */
+.modal-item svg {
+  color: #665dd1;
+}
+
+/* Hover */
+.modal-item:hover {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+/* Disabled */
+.modal-item:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.modal-item:disabled svg {
+  color: #cbd5e1;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+
+/* Animations */
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.slot {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+
