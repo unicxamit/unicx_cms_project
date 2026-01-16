@@ -448,11 +448,27 @@ import { MdDeleteOutline } from "react-icons/md";
 import "../../assets/style/orderservice.css";
 
 import {
-  category as categoryList,
-  sub_category as subCategoryList,
-  sub_sub_category as serviceList,
-} from "../../DynamicJsonList/Users.js";
-import {getCategories, getSubCategoriesByCategoryId,deleteCategory, getserviceBysubCategoryId, updateCategoryStatus, updateSubSubCategoryStatus, updateSubCategorystatus, updateCategoryOrder_index, updateserviceOrder_index, updateSubCategoryOrder_index, deleteSubSubCategory, deleteSubCategory, updateSubSubCategory, updateSubCategory, addCategory, updateCategory, addSubSubCategory, addSubCategory, getServiceDetailsByserviceId, updateServiceDetails } from "../../admin_Auth/adminApi.js";
+  getCategories,
+  getSubCategoriesByCategoryId,
+  deleteCategory,
+  getserviceBysubCategoryId,
+  updateCategoryStatus,
+  updateSubSubCategoryStatus,
+  updateSubCategorystatus,
+  updateCategoryOrder_index,
+  updateserviceOrder_index,
+  updateSubCategoryOrder_index,
+  deleteSubSubCategory,
+  deleteSubCategory,
+  updateSubSubCategory,
+  updateSubCategory,
+  addCategory,
+  updateCategory,
+  addSubSubCategory,
+  addSubCategory,
+  getServiceDetailsByserviceId,
+  updateServiceDetails,
+} from "../../admin_Auth/adminApi.js";
 
 // Build hierarchical data structure
 const buildHierarchyFromApi = (categories, subCategories, services) => {
@@ -461,10 +477,13 @@ const buildHierarchyFromApi = (categories, subCategories, services) => {
       category_id: cat._id,
       category_name: cat.name,
       order_index: cat.order_index ?? cIndex + 1,
-       status: cat.status || "active",
-      subcategories:subCategories
-        .filter((sub) => sub.category[0]._id === cat._id)
-
+      status: cat.status || "active",
+      subcategories: subCategories
+        .filter((sub) =>
+          Array.isArray(sub.category)
+            ? sub.category[0]?._id === cat._id
+            : sub.category === cat._id
+        )
         .map((sub, sIndex) => ({
           sub_category_id: sub._id,
           sub_category_name: sub.name,
@@ -491,1848 +510,1034 @@ const OrderService = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
-const [modalData, setModalData] = useState({
-  type: "",            // "category" | "sub_category" | "service"
-  catId: null,
-  subId: null,
-  serviceId: null,
-  value: "",
-});
-const [categories, setCategories] = useState([]);
-const [subCategories, setSubCategories] = useState([]);
-const [services, setServices] = useState([]);
-const [data, setData] = useState({ categories: [] });
-const [message,setMessage]=useState("");
-const [loading,setLoading]=useState(false);
-const [openIds, setOpenIds] = useState([]);
-const [openIdssubcategory, setOpenIdsSubCategory] = useState([]);
-const [formData,setFormData]=useState({
-  name:"",
-  status:"active",
-})
+  const [modalData, setModalData] = useState({
+    type: "", // category | sub_category | service
+    catId: null,
+    subId: null,
+    serviceId: null,
+    name: "",
+    status: "active",
+  });
+  const [categories, setCategories] = useState([]);
+  const [subCategories, setSubCategories] = useState([]);
+  const [services, setServices] = useState([]);
+  const [data, setData] = useState({ categories: [] });
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [openIds, setOpenIds] = useState([]);
+  const [openIdssubcategory, setOpenIdsSubCategory] = useState([]);
+  // const [formData, setFormData] = useState({
+  //   name: "",
+  //   status: "active",
+  // });
   // ---------- FETCH ----------
 
-useEffect(() => {
-  const fetchAll = async () => {
-    try {
-      setLoading(true);
+  useEffect(() => {
+    const fetchAll = async () => {
+      try {
+        setLoading(true);
 
-      // 1️⃣ Categories
-      const catRes = await getCategories();
+        // 1️⃣ Categories
+        const catRes = await getCategories();
 
-      // 2️⃣ Subcategories by category
-      let allSubCategories = [];
-      for (const cat of catRes.category) {
-        const subRes = await getSubCategoriesByCategoryId(cat._id);
-        allSubCategories.push(...subRes.subCategories);
-             
+        // 2️⃣ Subcategories by category
+        let allSubCategories = [];
+        for (const cat of catRes.category) {
+          const subRes = await getSubCategoriesByCategoryId(cat._id);
+          allSubCategories.push(...subRes.subCategories);
+        }
+        // console.log(allSubCategories,"allservicessubcategory details")
+        // 3️⃣ Services by subcategory
+        let allServices = [];
+        for (const sub of allSubCategories) {
+          const srvRes = await getserviceBysubCategoryId(sub._id);
+          allServices.push(...srvRes.services);
+        }
+        // console.log(allServices,"allservices details")
+        // setCategories(catRes.category);
+        // setSubCategories(allSubCategories);
+        // setServices(allServices);
 
+        // 4️⃣ Build tree
+        const hierarchy = buildHierarchyFromApi(
+          catRes.category,
+          allSubCategories,
+          allServices
+        );
+        console.log(hierarchy, "hierarchy data");
+        setData(hierarchy);
+        setOpenIds(catRes.category.map((c) => c._id));
+      } catch (err) {
+        console.error(err);
+        setMessage("Failed to fetch data");
+      } finally {
+        setLoading(false);
       }
-// console.log(allSubCategories,"allservicessubcategory details")
-      // 3️⃣ Services by subcategory
-      let allServices = [];
-      for (const sub of allSubCategories) {
-        const srvRes = await getserviceBysubCategoryId(sub._id);
-        allServices.push(...srvRes.services);
-      }
-// console.log(allServices,"allservices details")
-      setCategories(catRes.category);
-      setSubCategories(allSubCategories);
-      setServices(allServices);
+    };
 
-      // 4️⃣ Build tree
-      const hierarchy = buildHierarchyFromApi(
-        catRes.category,
-        allSubCategories,
-        allServices
+    fetchAll();
+  }, []);
+
+  const toggleOpen = (id) => {
+    setOpenIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleOpenSubcategory = (id) => {
+    setOpenIdsSubCategory((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleStatus = async (catId, subId, serviceId) => {
+    let apiCall;
+    let apiArgs;
+    let newStatus;
+
+    // 🔥 Decide API & status FIRST
+    const category = data.categories.find((c) => c.category_id === catId);
+    if (!category) return;
+
+    // 🔹 CATEGORY
+    if (!subId && !serviceId) {
+      newStatus = category.status === "active" ? "inactive" : "active";
+      apiCall = updateCategoryStatus;
+      apiArgs = [catId, newStatus];
+    }
+
+    // 🔹 SUBCATEGORY
+    if (subId && !serviceId) {
+      const sub = category.subcategories.find(
+        (s) => s.sub_category_id === subId
       );
-console.log(hierarchy,"hierarchy data")
-      setData(hierarchy);
-      setOpenIds(catRes.category.map((c) => c._id));
+      if (!sub) return;
+
+      newStatus = sub.status === "active" ? "inactive" : "active";
+      apiCall = updateSubCategorystatus;
+      apiArgs = [subId, newStatus];
+    }
+
+    // 🔹 SERVICE
+    if (serviceId) {
+      const sub = category.subcategories.find(
+        (s) => s.sub_category_id === subId
+      );
+      const srv = sub?.services.find((s) => s.id === serviceId);
+      if (!srv) return;
+
+      newStatus = srv.status === "active" ? "inactive" : "active";
+      apiCall = updateSubSubCategoryStatus;
+      apiArgs = [serviceId, newStatus];
+    }
+
+    // 🔥 UI UPDATE (Optimistic)
+    setData((prev) => {
+      const updated = structuredClone(prev);
+
+      updated.categories.forEach((cat) => {
+        if (cat.category_id !== catId) return;
+
+        if (!subId && !serviceId) {
+          cat.status = newStatus;
+          cat.subcategories.forEach((sub) => {
+            sub.status = newStatus;
+            sub.services.forEach((srv) => (srv.status = newStatus));
+          });
+        }
+
+        cat.subcategories.forEach((sub) => {
+          if (sub.sub_category_id !== subId) return;
+
+          if (subId && !serviceId) {
+            sub.status = newStatus;
+            sub.services.forEach((srv) => (srv.status = newStatus));
+          }
+
+          sub.services.forEach((srv) => {
+            if (srv.id === serviceId) {
+              srv.status = newStatus;
+            }
+          });
+        });
+      });
+
+      return updated;
+    });
+
+    // 🔥 BACKEND UPDATE
+    try {
+      const res = await apiCall(...apiArgs);
+      console.log(res, "status udat");
     } catch (err) {
-      console.error(err);
-      setMessage("Failed to fetch data");
-    } finally {
-      setLoading(false);
+      console.error("Status update failed", err);
     }
   };
 
-  fetchAll();
-}, []);
+  // Drag & Drop Handler
+  const handleDragEnd = async (result) => {
+    if (!result.destination) return;
 
+    const { source, destination, type } = result;
 
- 
-const toggleOpen = (id) => {
-  setOpenIds((prev) =>
-    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-  );
-};
+    // 🔹 BACKUP FOR ROLLBACK
+    const prevData = JSON.parse(JSON.stringify(data));
 
-const toggleOpenSubcategory = (id) => {
-  setOpenIdsSubCategory((prev) =>
-    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-  );
-};
+    try {
+      /* ===================== CATEGORY ===================== */
+      if (type === "CATEGORY") {
+        const updatedCategories = [...data.categories];
+        const [moved] = updatedCategories.splice(source.index, 1);
+        updatedCategories.splice(destination.index, 0, moved);
 
+        const reordered = updatedCategories.map((cat, index) => ({
+          ...cat,
+          order_index: index + 1,
+        }));
 
+        setData((prev) => ({ ...prev, categories: reordered }));
 
- 
- 
-  
-const handleToggleStatus = async (catId, subId, serviceId) => {
-  let apiCall;
-  let apiArgs;
-  let newStatus;
-
-  // 🔥 Decide API & status FIRST
-  const category = data.categories.find(c => c.category_id === catId);
-  if (!category) return;
-
-  // 🔹 CATEGORY
-  if (!subId && !serviceId) {
-    newStatus = category.status === "active" ? "inactive" : "active";
-    apiCall = updateCategoryStatus;
-    apiArgs = [catId, newStatus];
-  }
-
-  // 🔹 SUBCATEGORY
-  if (subId && !serviceId) {
-    const sub = category.subcategories.find(s => s.sub_category_id === subId);
-    if (!sub) return;
-
-    newStatus = sub.status === "active" ? "inactive" : "active";
-    apiCall = updateSubCategorystatus;
-    apiArgs = [subId, newStatus];
-  }
-
-  // 🔹 SERVICE
-  if (serviceId) {
-    const sub = category.subcategories.find(s => s.sub_category_id === subId);
-    const srv = sub?.services.find(s => s.id === serviceId);
-    if (!srv) return;
-
-    newStatus = srv.status === "active" ? "inactive" : "active";
-    apiCall = updateSubSubCategoryStatus;
-    apiArgs = [serviceId, newStatus];
-  }
-
-  // 🔥 UI UPDATE (Optimistic)
-  setData(prev => {
-    const updated = structuredClone(prev);
-
-    updated.categories.forEach(cat => {
-      if (cat.category_id !== catId) return;
-
-      if (!subId && !serviceId) {
-        cat.status = newStatus;
-        cat.subcategories.forEach(sub => {
-          sub.status = newStatus;
-          sub.services.forEach(srv => srv.status = newStatus);
-        });
+        await updateCategoryOrder_index(
+          reordered.map((cat) => ({
+            _id: cat.category_id,
+            order_index: cat.order_index,
+          }))
+        );
       }
 
-      cat.subcategories.forEach(sub => {
-        if (sub.sub_category_id !== subId) return;
+      /* ===================== SUBCATEGORY ===================== */
+      if (type === "SUBCATEGORY") {
+        const categoryId = source.droppableId.replace("sub-", "");
 
-        if (subId && !serviceId) {
-          sub.status = newStatus;
-          sub.services.forEach(srv => srv.status = newStatus);
-        }
+        const categoriesCopy = [...data.categories];
+        const category = categoriesCopy.find(
+          (c) => c.category_id === categoryId
+        );
 
-        sub.services.forEach(srv => {
-          if (srv.id === serviceId) {
-            srv.status = newStatus;
-          }
-        });
-      });
+        if (!category) return;
+
+        const updatedSub = [...category.subcategories];
+        const [moved] = updatedSub.splice(source.index, 1);
+        updatedSub.splice(destination.index, 0, moved);
+
+        const reorderedSub = updatedSub.map((sub, index) => ({
+          ...sub,
+          order_index: index + 1,
+        }));
+
+        category.subcategories = reorderedSub;
+
+        setData((prev) => ({ ...prev, categories: categoriesCopy }));
+
+        await updateSubCategoryOrder_index(
+          reorderedSub.map((sub) => ({
+            _id: sub.sub_category_id,
+            order_index: sub.order_index,
+          }))
+        );
+      }
+
+      /* ===================== SERVICE ===================== */
+      if (type === "SERVICE") {
+        const subCategoryId = source.droppableId.replace("srv-", "");
+
+        const categoriesCopy = [...data.categories];
+        const subCategory = categoriesCopy
+          .flatMap((c) => c.subcategories)
+          .find((s) => s.sub_category_id === subCategoryId);
+
+        if (!subCategory) return;
+
+        const updatedServices = [...subCategory.services];
+        const [moved] = updatedServices.splice(source.index, 1);
+        updatedServices.splice(destination.index, 0, moved);
+
+        const reorderedServices = updatedServices.map((srv, index) => ({
+          ...srv,
+          order_index: index + 1,
+        }));
+
+        subCategory.services = reorderedServices;
+
+        setData((prev) => ({ ...prev, categories: categoriesCopy }));
+
+        await updateserviceOrder_index(
+          reorderedServices.map((srv) => ({
+            _id: srv.id,
+            order_index: srv.order_index,
+          }))
+        );
+      }
+    } catch (error) {
+      console.error("Order update failed, reverting UI", error);
+      setData(prevData); // 🔁 rollback UI
+    }
+  };
+
+  const handledeleteCategory = async (catId) => {
+    if (!window.confirm("Delete this category?")) return;
+
+    // 🔥 Optimistic UI update
+    setData((prev) => ({
+      ...prev,
+      categories: prev.categories.filter((c) => c.category_id !== catId),
+    }));
+
+    try {
+      await deleteCategory(catId);
+    } catch (err) {
+      console.error("Delete category failed", err);
+      getCategories(); // rollback
+    }
+  };
+
+  const handledeleteSubCategory = async (catId, subId) => {
+    if (!window.confirm("Delete this sub category?")) return;
+
+    // 🔥 Optimistic UI update
+    setData((prev) => ({
+      ...prev,
+      categories: prev.categories.map((c) =>
+        c.category_id === catId
+          ? {
+              ...c,
+              subcategories: c.subcategories.filter(
+                (s) => s.sub_category_id !== subId
+              ),
+            }
+          : c
+      ),
+    }));
+
+    try {
+      await deleteSubCategory(subId);
+    } catch (err) {
+      console.error("Delete subcategory failed", err);
+      getserviceBysubCategoryId(); // rollback
+    }
+  };
+
+  const deleteService = async (catId, subId, serviceId) => {
+    if (!window.confirm("Delete this service?")) return;
+
+    // 🔥 Optimistic UI update
+    setData((prev) => ({
+      ...prev,
+      categories: prev.categories.map((c) =>
+        c.category_id === catId
+          ? {
+              ...c,
+              subcategories: c.subcategories.map((s) =>
+                s.sub_category_id === subId
+                  ? {
+                      ...s,
+                      services: s.services.filter(
+                        (ser) => ser.id !== serviceId
+                      ),
+                    }
+                  : s
+              ),
+            }
+          : c
+      ),
+    }));
+
+    try {
+      await deleteSubSubCategory(serviceId);
+    } catch (err) {
+      console.error("Delete service failed", err);
+      getserviceBysubCategoryId(); // rollback
+    }
+  };
+
+  // CREATE
+  const openCreateModal = (
+    type,
+    catId = null,
+    subId = null,
+    serviceId = null
+  ) => {
+    setModalData({
+      type,
+      catId,
+      subId,
+      serviceId,
+      name: "",
+      status: "active",
     });
+    setShowModal(true);
+  };
 
-    return updated;
-  });
+  // Edid
+  const openEditModal = ({
+    type,
+    catId = null,
+    subId = null,
+    serviceId = null,
+    name = "",
+    status = "active",
+  }) => {
+    setModalData({
+      type,
+      catId,
+      subId,
+      serviceId,
+      name,
+      status,
+    });
+    setShowModal(true);
+  };
 
-  // 🔥 BACKEND UPDATE
-  try {
-   const res= await apiCall(...apiArgs);
-   console.log(res,"status udat")
-  } catch (err) {
-    console.error("Status update failed", err);
-  }
-};
+  const handleSaveModal = async () => {
+    const { type, catId, subId, serviceId, name, status } = modalData;
 
-
-
- // Drag & Drop Handler
-const handleDragEnd = async (result) => {
-  if (!result.destination) return;
-
-  const { source, destination, type } = result;
-
-  // 🔹 BACKUP FOR ROLLBACK
-  const prevData = JSON.parse(JSON.stringify(data));
-
-  try {
-    /* ===================== CATEGORY ===================== */
-    if (type === "CATEGORY") {
-      const updatedCategories = [...data.categories];
-      const [moved] = updatedCategories.splice(source.index, 1);
-      updatedCategories.splice(destination.index, 0, moved);
-
-      const reordered = updatedCategories.map((cat, index) => ({
-        ...cat,
-        order_index: index + 1,
-      }));
-
-      setData((prev) => ({ ...prev, categories: reordered }));
-
-      await updateCategoryOrder_index(
-        reordered.map((cat) => ({
-          _id: cat.category_id,
-          order_index: cat.order_index,
-        }))
-      );
+    if (!name.trim()) {
+      alert("Name is required");
+      return;
     }
 
-    /* ===================== SUBCATEGORY ===================== */
-    if (type === "SUBCATEGORY") {
-      const categoryId = source.droppableId.replace("sub-", "");
+    try {
+      /* ========== CATEGORY ========== */
+      if (type === "category") {
+        if (catId) {
+          await updateCategory(catId, { name, status });
 
-      const categoriesCopy = [...data.categories];
-      const category = categoriesCopy.find(
-        (c) => c.category_id === categoryId
-      );
-
-      if (!category) return;
-
-      const updatedSub = [...category.subcategories];
-      const [moved] = updatedSub.splice(source.index, 1);
-      updatedSub.splice(destination.index, 0, moved);
-
-      const reorderedSub = updatedSub.map((sub, index) => ({
-        ...sub,
-        order_index: index + 1,
-      }));
-
-      category.subcategories = reorderedSub;
-
-      setData((prev) => ({ ...prev, categories: categoriesCopy }));
-
-      await updateSubCategoryOrder_index(
-        reorderedSub.map((sub) => ({
-          _id: sub.sub_category_id,
-          order_index: sub.order_index,
-        }))
-      );
-    }
-
-    /* ===================== SERVICE ===================== */
-    if (type === "SERVICE") {
-      const subCategoryId = source.droppableId.replace("srv-", "");
-
-      const categoriesCopy = [...data.categories];
-      const subCategory = categoriesCopy
-        .flatMap((c) => c.subcategories)
-        .find((s) => s.sub_category_id === subCategoryId);
-
-      if (!subCategory) return;
-
-      const updatedServices = [...subCategory.services];
-      const [moved] = updatedServices.splice(source.index, 1);
-      updatedServices.splice(destination.index, 0, moved);
-
-      const reorderedServices = updatedServices.map((srv, index) => ({
-        ...srv,
-        order_index: index + 1,
-      }));
-
-      subCategory.services = reorderedServices;
-
-      setData((prev) => ({ ...prev, categories: categoriesCopy }));
-
-      await updateserviceOrder_index(
-        reorderedServices.map((srv) => ({
-          _id: srv.id,
-          order_index: srv.order_index,
-        }))
-      );
-    }
-    
-//     if (type === "SERVICE") {
-//   const subCategoryId = source.droppableId.replace("srv-", "");
-
-//   const categoriesCopy = JSON.parse(JSON.stringify(data.categories));
-
-//   const subCategory = categoriesCopy
-//     .flatMap(c => c.subcategories)
-//     .find(s => s.sub_category_id === subCategoryId);
-
-//   if (!subCategory) return;
-
-//   const updatedServices = [...subCategory.services];
-//   const [moved] = updatedServices.splice(source.index, 1);
-//   updatedServices.splice(destination.index, 0, moved);
-
-//   const reorderedServices = updatedServices.map((srv, index) => ({
-//     ...srv,
-//     order_index: index + 1,
-//   }));
-
-//   subCategory.services = reorderedServices;
-
-//   // 🔹 Optimistic UI update
-//   setData(prev => ({ ...prev, categories: categoriesCopy }));
-
-//   // 🔥 CORRECT PAYLOAD
-//   const payload = reorderedServices.map(srv => ({
-//     _id: getServiceDetailsByserviceId(srv),
-//     order_index: srv.order_index,
-//   }));
-
-//   // 🚨 Safety check
-//   if (payload.some(p => !p._id)) {
-//     throw new Error("Invalid service id in reorder payload");
-//   }
-
-//   await updateserviceOrder_index({ items: payload });
-// }
-
-// if (type === "SERVICE") {
-//   const subCategoryId = source.droppableId.replace("srv-", "");
-
-//   const categoriesCopy = JSON.parse(JSON.stringify(data.categories));
-
-//   const subCategory = categoriesCopy
-//     .flatMap(c => c.subcategories)
-//     .find(s => s.sub_category_id === subCategoryId);
-
-//   if (!subCategory) return;
-
-//   const updatedServices = [...subCategory.services];
-//   const [moved] = updatedServices.splice(source.index, 1);
-//   updatedServices.splice(destination.index, 0, moved);
-
-//   const reorderedServices = updatedServices.map((srv, index) => ({
-//     ...srv,
-//     order_index: index + 1,
-//   }));
-
-//   subCategory.services = reorderedServices;
-
-//   setData(prev => ({ ...prev, categories: categoriesCopy }));
-
-//   const payload = reorderedServices.map(srv => ({
-//     _id: srv.id,
-//     order_index: srv.order_index,
-//   }));
-// console.log(payload,"payload data");
-//   // Safety check
-//   if (payload.some(p => !p._id)) {
-//     throw new Error("Service ID missing in reorder payload");
-//   }
-
-//  const res= await updateserviceOrder_index({ items: payload });
-//  console.log(res,"updated dat")
-// }
-
-  } catch (error) {
-    console.error("Order update failed, reverting UI", error);
-    setData(prevData); // 🔁 rollback UI
-  }
-};
-
-
-
-const handledeleteCategory = async (catId) => {
-  if (!window.confirm("Delete this category?")) return;
-
-  // 🔥 Optimistic UI update
-  setData(prev => ({
-    ...prev,
-    categories: prev.categories.filter(
-      c => c.category_id !== catId
-    ),
-  }));
-
-  try {
-    await deleteCategory(catId);
-  } catch (err) {
-    console.error("Delete category failed", err);
-     getCategories(); // rollback
-  }
-};
-
- 
-
-const handledeleteSubCategory = async (catId, subId) => {
-  if (!window.confirm("Delete this sub category?")) return;
-
-  // 🔥 Optimistic UI update
-  setData(prev => ({
-    ...prev,
-    categories: prev.categories.map(c =>
-      c.category_id === catId
-        ? {
-            ...c,
-            subcategories: c.subcategories.filter(
-              s => s.sub_category_id !== subId
+          setData((prev) => ({
+            ...prev,
+            categories: prev.categories.map((cat) =>
+              cat.category_id === catId
+                ? { ...cat, category_name: name, status }
+                : cat
             ),
-          }
-        : c
-    ),
-  }));
+          }));
+        } else {
+          const res = await addCategory({ name, status });
+          const newCat = res.data?.category || res.category;
 
-  try {
-    await deleteSubCategory(subId);
-  } catch (err) {
-    console.error("Delete subcategory failed", err);
-    getserviceBysubCategoryId(); // rollback
-  }
-};
+          setData((prev) => ({
+            ...prev,
+            categories: [
+              ...prev.categories,
+              {
+                category_id: newCat._id,
+                category_name: newCat.name,
+                status: newCat.status,
+                subcategories: [],
+              },
+            ],
+          }));
+        }
+      }
 
+      /* ========== SUBCATEGORY ========== */
+      if (type === "sub_category") {
+        if (subId) {
+          // ===== UPDATE =====
+          await updateSubCategory(subId, { name, status });
 
-  
-
-const deleteService = async (catId, subId, serviceId) => {
-  if (!window.confirm("Delete this service?")) return;
-
-  // 🔥 Optimistic UI update
-  setData(prev => ({
-    ...prev,
-    categories: prev.categories.map(c =>
-      c.category_id === catId
-        ? {
-            ...c,
-            subcategories: c.subcategories.map(s =>
-              s.sub_category_id === subId
+          setData((prev) => ({
+            ...prev,
+            categories: prev.categories.map((cat) =>
+              cat.category_id === catId
                 ? {
-                    ...s,
-                    services: s.services.filter(
-                      ser => ser.id !== serviceId
+                    ...cat,
+                    subcategories: cat.subcategories.map((sub) =>
+                      sub.sub_category_id === subId
+                        ? {
+                            ...sub,
+                            sub_category_name: name,
+                            status,
+                          }
+                        : sub
                     ),
                   }
-                : s
+                : cat
             ),
+          }));
+
+          // setShowModal(false);
+        } else {
+          // ===== CREATE =====
+          const res = await addSubCategory({
+            category: catId,
+            name,
+            status,
+          });
+
+          // 🔥 SAFE EXTRACTION (MOST IMPORTANT LINE)
+          const newSub = res?.data?.subCategory || res?.subCategory;
+          console.log(newSub, "sunicdkk");
+          if (!newSub || !newSub._id) {
+            console.error("Invalid subcategory response", res);
+            return;
           }
-        : c
-    ),
-  }));
 
-  try {
-    await deleteSubSubCategory(serviceId);
-  } catch (err) {
-    console.error("Delete service failed", err);
-    getserviceBysubCategoryId(); // rollback
-  }
-};
-
-  // const handleSaveEdit = () => {
-  //   const { type, catId, subId, serviceId, value } = editData;
-
-  //   setData((prev) => ({
-  //     ...prev,
-  //     categories: prev.categories.map((cat) => {
-  //       if (cat.category_id !== catId) return cat;
-
-  //       if (type === "category") return { ...cat, category_name: value };
-  //       if (type === "sub_category")
-  //         return {
-  //           ...cat,
-  //           subcategories: cat.subcategories.map((sub) =>
-  //             sub.sub_category_id === subId
-  //               ? { ...sub, sub_category_name: value }
-  //               : sub
-  //           ),
-  //         };
-  //       if (type === "service")
-  //         return {
-  //           ...cat,
-  //           subcategories: cat.subcategories.map((sub) =>
-  //             sub.sub_category_id === subId
-  //               ? {
-  //                   ...sub,
-  //                   services: sub.services.map((s) =>
-  //                     s.id === serviceId ? { ...s, title: value } : s
-  //                   ),
-  //                 }
-  //               : sub
-  //           ),
-  //         };
-
-  //       return cat;
-  //     }),
-  //   }));
-
-  //   setShowEditModal(false);
-  // };
-
-
-//   const handleSaveEdit = async () => {
-//   const { type, catId, subId, serviceId, value } = editData;
-
-//   let apiCall = null;
-//   let apiArgs = null;
-
-//   // 🔥 Decide API first
-//   if (type === "category") {
-//     apiCall = addCategory;
-//     apiArgs = [catId, { category_name: value }];
-//   }
-
-//   if (type === "sub_category") {
-//     apiCall = updateSubCategory;
-//     apiArgs = [subId, { sub_category_name: value }];
-//   }
-
-//   if (type === "service") {
-//     apiCall = updateSubSubCategory;
-//     apiArgs = [serviceId, { title: value }];
-//   }
-
-//   if (!apiCall || !apiArgs) return;
-
-//   // 🔥 Optimistic UI update
-//   setData((prev) => ({
-//     ...prev,
-//     categories: prev.categories.map((cat) => {
-//       if (cat.category_id !== catId) return cat;
-
-//       if (type === "category") {
-//         return { ...cat, category_name: value };
-//       }
-
-//       if (type === "sub_category") {
-//         return {
-//           ...cat,
-//           subcategories: cat.subcategories.map((sub) =>
-//             sub.sub_category_id === subId
-//               ? { ...sub, sub_category_name: value }
-//               : sub
-//           ),
-//         };
-//       }
-
-//       if (type === "service") {
-//         return {
-//           ...cat,
-//           subcategories: cat.subcategories.map((sub) =>
-//             sub.sub_category_id === subId
-//               ? {
-//                   ...sub,
-//                   services: sub.services.map((s) =>
-//                     s.id === serviceId ? { ...s, title: value } : s
-//                   ),
-//                 }
-//               : sub
-//           ),
-//         };
-//       }
-
-//       return cat;
-//     }),
-//   }));
-
-//   setShowEditModal(false);
-
-//   // 🔥 BACKEND UPDATE
-//   try {
-//    const res= await apiCall(...apiArgs);
-//    console.log(res,"response dat")
-//   } catch (err) {
-//     console.error("Update failed", err);
-//     getserviceBysubCategoryId();
-//      getCategories();
-//      getSubCategoriesByCategoryId();
-//   }
-// };
-
-// const handleSaveEdit = async () => {
-//   const { type, catId, subId, serviceId, value } = editData;
-
-//   let apiCall;
-//   let apiArgs;
-
-//   // 🔹 Choose API and payload
-//   if (type === "category") {
-//     apiCall = updateCategory;
-//     apiArgs = [catId, { name: value }];
-//   } else if (type === "sub_category") {
-//     apiCall = updateSubCategory;
-//     apiArgs = [subId, { name: value }];
-//   } else if (type === "service") {
-//     apiCall = updateServiceDetails;
-//     apiArgs = [serviceId, { title: value }];
-//   } else {
-//     return;
-//   }
-
-//   try {
-//     // 🔹 Call backend first
-//     const res = await apiCall(...apiArgs);
-//     console.log("Update successful:", res);
-
-//     // 🔹 Update frontend state only after backend confirms
-//     setData((prev) => ({
-//       ...prev,
-//       categories: prev.categories.map((cat) => {
-//         if (cat.category_id !== catId) return cat;
-
-//         // CATEGORY
-//         if (type === "category") {
-//           return { ...cat, category_name: value };
-//         }
-
-//         // SUBCATEGORY
-//         if (type === "sub_category") {
-//           return {
-//             ...cat,
-//             subcategories: cat.subcategories.map((sub) =>
-//               sub.sub_category_id === subId
-//                 ? { ...sub, sub_category_name: value }
-//                 : sub
-//             ),
-//           };
-//         }
-
-//         // SERVICE
-//         if (type === "service") {
-//           return {
-//             ...cat,
-//             subcategories: cat.subcategories.map((sub) =>
-//               sub.sub_category_id === subId
-//                 ? {
-//                     ...sub,
-//                     services: sub.services.map((s) =>
-//                       s.id === serviceId ? { ...s, title: value } : s
-//                     ),
-//                   }
-//                 : sub
-//             ),
-//           };
-//         }
-
-//         return cat;
-//       }),
-//     }));
-
-//     setShowEditModal(false); // close modal
-//   } catch (err) {
-//     console.error("Update failed:", err);
-
-//     // 🔄 Optional: fetch fresh data from backend
-//     getCategories();
-//     getSubCategoriesByCategoryId(catId);
-//     if (type === "service") getserviceBysubCategoryId(subId);
-
-//     alert("Update failed! Please try again.");
-//   }
-// };
-
-// CREATE
-const openCreateModal = (type, catId = null, subId = null) => {
-  setModalData({
-    type,
-    catId,
-    subId,
-    serviceId: null,
-    value: "",
-  });
-  setShowModal(true);
-};
-
-// EDIT
-const openEditModal = (payload) => {
-  setModalData(payload);
-  setShowModal(true);
-};
-
-// const handleSaveModal = async () => {
-//   const { type, catId, subId, serviceId, value } = modalData;
-
-//   if (!value.trim()) {
-//     alert("Name is required");
-//     return;
-//   }
-
-//   try {
-//     /* ================= CATEGORY ================= */
-//     if (type === "category") {
-//       if (catId) {
-//         // UPDATE
-//         await updateCategory(catId, { name: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? { ...cat, category_name: value }
-//               : cat
-//           ),
-//         }));
-//       } else {
-//         // CREATE
-//         const res = await addCategory({ name: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: [
-//             ...prev.categories,
-//             {
-//               ...res.category,
-//               subcategories: [],
-//             },
-//           ],
-//         }));
-//       }
-//     }
-
-//     /* ================= SUBCATEGORY ================= */
-//     if (type === "sub_category") {
-//       if (subId) {
-//         // UPDATE
-//         await updateSubCategory(subId, { name: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: cat.subcategories.map(sub =>
-//                     sub.sub_category_id === subId
-//                       ? { ...sub, sub_category_name: value }
-//                       : sub
-//                   ),
-//                 }
-//               : cat
-//           ),
-//         }));
-//       } else {
-//         // CREATE
-//         const res = await addSubCategory({
-//           category: catId,
-//           name: value,
-//         });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: [...cat.subcategories, res.subcategory],
-//                 }
-//               : cat
-//           ),
-//         }));
-//       }
-//     }
-
-//     /* ================= SERVICE ================= */
-//     if (type === "service") {
-//       if (serviceId) {
-//         // UPDATE
-//         await updateServiceDetails(serviceId, { title: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: cat.subcategories.map(sub =>
-//                     sub.sub_category_id === subId
-//                       ? {
-//                           ...sub,
-//                           services: sub.services.map(s =>
-//                             s.id === serviceId
-//                               ? { ...s, title: value }
-//                               : s
-//                           ),
-//                         }
-//                       : sub
-//                   ),
-//                 }
-//               : cat
-//           ),
-//         }));
-//       } else {
-//         // CREATE
-//         const res = await addSubSubCategory({
-//           sub_category: subId,
-//           title: value,
-//         });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: cat.subcategories.map(sub =>
-//                     sub.sub_category_id === subId
-//                       ? {
-//                           ...sub,
-//                           services: [...sub.services, res.service],
-//                         }
-//                       : sub
-//                   ),
-//                 }
-//               : cat
-//           ),
-//         }));
-//       }
-//     }
-
-//     setShowModal(false);
-//   } catch (err) {
-//     console.error("Save failed:", err);
-//     alert("Operation failed");
-//   }
-// };
-
-// const handleSaveModal = async () => {
-//   const { type, catId, subId, serviceId, value } = modalData;
-
-//   if (!value.trim()) {
-//     alert("Name is required");
-//     return;
-//   }
-
-//   try {
-//     /* ================= CATEGORY ================= */
-//     if (type === "category") {
-//       if (catId) {
-//         // UPDATE
-//         await updateCategory(catId, { category_name: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? { ...cat, category_name: value }
-//               : cat
-//           ),
-//         }));
-//       } else {
-//         // CREATE
-//         const res = await addCategory({ name: value });
-
-//         const newCategory = {
-//           category_id: res.category?.category_id || res.data?.category_id,
-//           category_name: res.category?.category_name || value,
-//           status: "active",
-//           subcategories: [],   // 🔥 VERY IMPORTANT
-//         };
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: [...prev.categories, newCategory],
-//         }));
-//       }
-//     }
-
-//     /* ================= SUBCATEGORY ================= */
-//     if (type === "sub_category") {
-//       if (subId) {
-//         // UPDATE
-//         await updateSubCategory(subId, { name: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: cat.subcategories.map(sub =>
-//                     sub.sub_category_id === subId
-//                       ? { ...sub, sub_category_name: value }
-//                       : sub
-//                   ),
-//                 }
-//               : cat
-//           ),
-//         }));
-//       } else {
-//         // CREATE
-//         const res = await addSubCategory({
-//           category: catId,
-//           name: value,
-//         });
-
-//         const newSub = {
-//           sub_category_id:
-//             res.subcategory?.sub_category_id || res.data?.sub_category_id,
-//           sub_category_name: value,
-//           status: "active",
-//           services: [], // 🔥 VERY IMPORTANT
-//         };
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: [...cat.subcategories, newSub],
-//                 }
-//               : cat
-//           ),
-//         }));
-//       }
-//     }
-
-//     /* ================= SERVICE ================= */
-//     if (type === "service") {
-//       if (serviceId) {
-//         // UPDATE
-//         await updateServiceDetails(serviceId, { title: value });
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: cat.subcategories.map(sub =>
-//                     sub.sub_category_id === subId
-//                       ? {
-//                           ...sub,
-//                           services: sub.services.map(s =>
-//                             s.id === serviceId
-//                               ? { ...s, title: value }
-//                               : s
-//                           ),
-//                         }
-//                       : sub
-//                   ),
-//                 }
-//               : cat
-//           ),
-//         }));
-//       } else {
-//         // CREATE
-//         const res = await addSubSubCategory({
-//           subcategory: subId,
-//           title: value,
-//         });
-
-//         const newService = {
-//           id: res.service?.id || res.data?.id,
-//           title: value,
-//           status: "active",
-//         };
-
-//         setData(prev => ({
-//           ...prev,
-//           categories: prev.categories.map(cat =>
-//             cat.category_id === catId
-//               ? {
-//                   ...cat,
-//                   subcategories: cat.subcategories.map(sub =>
-//                     sub.sub_category_id === subId
-//                       ? {
-//                           ...sub,
-//                           services: [...sub.services, newService],
-//                         }
-//                       : sub
-//                   ),
-//                 }
-//               : cat
-//           ),
-//         }));
-//       }
-//     }
-
-//     setShowModal(false);
-//   } catch (err) {
-//     console.error("Save failed:", err);
-//     alert("Operation failed");
-//   }
-// };
-
-
-const handleSaveModal = async () => {
-  const { type, catId, subId, serviceId, value } = modalData;
-  console.log(serviceId,"servicedid")
-// console.log(subId,"sbdkdkl")
-  // if (!value.trim()) {
-  //   alert("Name is required");
-  //   return;
-  // }
-
-  try {
-    /* ================= CATEGORY ================= */
-    if (type === "category") {
-      if (catId) {
-        // UPDATE CATEGORY
-       const res= await updateCategory(catId, {
-          name: value,
-        });
-console.log(res,"updated category")
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat =>
-            cat.category_id === catId
-              ? { ...cat, category_name: value }
-              : cat
-          ),
-        }));
-      } else {
-        // CREATE CATEGORY
-        const res = await addCategory({
-          name: value,
-        });
-
-        const newCategory = res.data?.category || res.category;
-
-        setData(prev => ({
-          ...prev,
-          
-          categories: [
-            ...prev.categories,
-            {
-              category_name: newCategory.category_name || newCategory.name,
-              ...newCategory,
-              subcategories: [],
-            },
-          ],
-        }));
+          // ✅ STATE UPDATE (INSTANT UI)
+          setData((prev) => ({
+            ...prev,
+            categories: prev.categories.map((cat) =>
+              cat.category_id === catId
+                ? {
+                    ...cat,
+                    subcategories: [
+                      ...cat.subcategories,
+                      {
+                        sub_category_id: newSub._id,
+                        sub_category_name: newSub.name,
+                        status: newSub.status,
+                        services: [],
+                      },
+                    ],
+                  }
+                : cat
+            ),
+          }));
+        }
       }
-    }
 
-    /* ================= SUBCATEGORY ================= */
-    if (type === "sub_category") {
-      if (!catId) throw new Error("Category ID missing");
+      /* ========== SERVICE ========== */
+      if (type === "service") {
+        if (serviceId) {
+          await updateSubSubCategory(serviceId, { name, status });
 
-      if (subId) {
-        // UPDATE SUBCATEGORY
-        await updateSubCategory(subId, {
-          name: value,
-        });
+          setData((prev) => ({
+            ...prev,
+            categories: prev.categories.map((cat) =>
+              cat.category_id === catId
+                ? {
+                    ...cat,
+                    subcategories: cat.subcategories.map((sub) =>
+                      sub.sub_category_id === subId
+                        ? {
+                            ...sub,
+                            services: sub.services.map((s) =>
+                              s.id === serviceId
+                                ? { ...s, title: name, status }
+                                : s
+                            ),
+                          }
+                        : sub
+                    ),
+                  }
+                : cat
+            ),
+          }));
 
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat =>
-            cat.category_id === catId
-              ? {
-                  ...cat,
-                  subcategories: cat.subcategories.map(sub =>
-                    sub.sub_category_id === subId
-                      ? { ...sub, sub_category_name: value }
-                      : sub
-                  ),
-                }
-              : cat
-          ),
-        }));
-      } else {
-        // CREATE SUBCATEGORY
-        const res = await addSubCategory({
-          category: catId,
-          name: value,
-        });
+          setShowModal(false); // ✅ close modal
+        } else {
+          const res = await addSubSubCategory({
+            category: catId,
+            subcategory: subId,
+            name,
+            status,
+          });
 
-        const newSub = res.data?.subcategory || res.subcategory;
+          const newSrv = res?.data || res;
+          console.log(newSrv, "service data");
+          if (!newSrv || !newSrv._id) {
+            console.error("Invalid service response", res);
+            return;
+          }
 
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat =>
-            cat.category_id === catId
-              ? {
-                  ...cat,
-                  sub_category_name: newSub.sub_category_name || newSub.name,
-                  subcategories: [
-                    ...cat.subcategories,
-                    { ...newSub, services: [] },
-                  ],
-                }
-              : cat
-          ),
-        }));
+          setData((prev) => ({
+            ...prev,
+            categories: prev.categories.map((cat) =>
+              cat.category_id === catId
+                ? {
+                    ...cat,
+                    subcategories: cat.subcategories.map((sub) =>
+                      sub.sub_category_id === subId
+                        ? {
+                            ...sub,
+                            services: [
+                              ...sub.services,
+                              {
+                                id: newSrv._id,
+                                title: newSrv.name,
+                                status: newSrv.status,
+                                price: newSrv.price || "",
+                                order_index: sub.services.length + 1,
+                              },
+                            ],
+                          }
+                        : sub
+                    ),
+                  }
+                : cat
+            ),
+          }));
+
+          setShowModal(false); // ✅ close modal
+        }
       }
+
+      setShowModal(false);
+    } catch (err) {
+      console.error(err);
+      alert("Operation failed");
     }
-
-    /* ================= SERVICE ================= */
-    if (type === "service") {
-      if (!subId) throw new Error("SubCategory ID missing");
-
-      if (serviceId) {
-        // UPDATE SERVICE
-        await updateSubSubCategory(serviceId, {
-          name: value,
-        });
-
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat =>
-            cat.category_id === catId
-              ? {
-                  ...cat,
-                  subcategories: cat.subcategories.map(sub =>
-                    sub.sub_category_id === subId
-                      ? {
-                          ...sub,
-                          services: sub.services.map(s =>
-                            s.id === serviceId
-                              ? { ...s, title: value }
-                              : s
-                          ),
-                        }
-                      : sub
-                  ),
-                }
-              : cat
-          ),
-        }));
-      } else {
-        // CREATE SERVICE
-        const res = await addSubSubCategory({
-         subcategory: subId,
-          name: value,
-        });
-console.log(res,"response data")
-        const newService = res.data?.service || res.service;
-
-        setData(prev => ({
-          ...prev,
-          categories: prev.categories.map(cat =>
-            cat.category_id === catId
-              ? {
-                  ...cat,
-                  subcategories: cat.subcategories.map(sub =>
-                    sub.sub_category_id === subId
-                      ? {
-                          ...sub,
-                          title: newService.title || newService.name,
-                          services: [...sub.services, newService],
-                        }
-                      : sub
-                  ),
-                }
-              : cat
-          ),
-        }));
-      }
-    }
-
-    setShowModal(false);
-  } catch (err) {
-    console.error("Save failed:", err.response?.data || err.message);
-    alert(err.response?.data?.message || "Operation failed");
-  }
-};
+  };
 
   return (
     <div className="app">
-  <DragDropContext onDragEnd={handleDragEnd}>
-    <div className="layout">
-      <header className="header">
-        <div>
-          <h1>Service Architecture</h1>
-        </div>
-       <button onClick={() => openCreateModal("category")}>
-  Create Category
-</button>
-      </header>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <div className="layout">
+          <header className="header">
+            <div>
+              <h1>Service Architecture</h1>
+            </div>
+            <button onClick={() => openCreateModal("category")}>
+              Create Category
+            </button>
+          </header>
 
-      {/* CATEGORY DROPPABLE */}
-      <Droppable droppableId="categories" type="CATEGORY">
-        {(provided) => (
-          <div {...provided.droppableProps} ref={provided.innerRef}>
-            {/* {data.categories.map((cat, cIdx) => (
-              <Draggable
-                draggableId={`cat-${cat.category_id}`}
-                index={cIdx}
-                key={cat.category_id}
-              >
-                {(provided) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.draggableProps}
-                    {...provided.dragHandleProps}
-                    className="category-card"
-                  >
-                    <div className="category-row"onClick={() => toggleOpen(cat.category_id)}>
-                      <div className="left">
-                        <div onClick={() => toggleOpen(cat.category_id)}>
-                          {openIds.includes(cat.category_id) ? (
-                            <IoChevronUpOutline size={18} />
-                          ) : (
-                            <ChevronRight size={18} />
-                          )}
-                        </div>
-
-                        <div className="category_heading">
-                          <h2 className="category_name">
-                            {cat.category_name}
-                          </h2>
-                        </div>
-                      </div>
-
-                      <div
-                        className="right d-flex"
-                        style={{ columnGap: "1rem" }}
-                      >
-                       <div>
-                                              <label className="switch">
-                                               <input
-  type="checkbox"
-  checked={cat.status === "active"}
-  onClick={(e) => e.stopPropagation()}
-  onChange={() =>
-    handleToggleStatus(cat.category_id)
-  }
-/>
-
-                                                <span></span>
-                                              </label>
-                                            </div>
+          {/* CATEGORY DROPPABLE */}
+          <Droppable droppableId="categories" type="CATEGORY">
+            {(provided) => (
+              <div {...provided.droppableProps} ref={provided.innerRef}>
+                {/* add new code here  */}
+                {loading || data.categories.length === 0 ? (
+                  <div style={{ textAlign: "center", padding: "2rem" }}>
+                    <div className="loader">Loading...</div>
+                  </div>
+                ) : (
+                  data.categories.map((cat, cIdx) => (
+                    <Draggable
+                      draggableId={`cat-${cat.category_id}`}
+                      index={cIdx}
+                      key={cat.category_id}
+                    >
+                      {(provided) => (
                         <div
-                          className="edit"
-                          onClick={() =>
-                            openEditModal({
-                              type: "category",
-                              catId: cat.category_id,
-                              value: cat.category_name,
-                            }) || setShowEditModal(true)
-                          }
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          {...provided.dragHandleProps}
+                          className="category-card"
                         >
-                          <FaRegEdit size={15} />
-                        </div>
-
-                        <div
-                          className="delete"
-                          onClick={() => handledeleteCategory(cat.category_id)}
-                        >
-                          <MdDeleteOutline size={15} />
-                        </div>
-                      </div>
-                    </div>
-
-                  
-                    {openIds.includes(cat.category_id) && (
-                      <Droppable
-                        droppableId={`sub-${cat.category_id}`}
-                        type="SUBCATEGORY"
-                      >
-                        {(provided) => (
+                          {/* CATEGORY ROW */}
                           <div
-                            className="subcategory-wrap"
-                            ref={provided.innerRef}
-                            {...provided.droppableProps}
+                            className="category-row"
+                            onClick={() => toggleOpen(cat.category_id)}
                           >
-                            <div className="table-wrap">
-                              <table className="my-table">
-                                <thead>
-                                  <tr>
-                                    <th style={{ width: "40%" }}>
-                                      Subcategory
-                                    </th>
-                                    <th>Status</th>
-                                    <th style={{ textAlign: "center" }}>
-                                      Actions
-                                    </th>
-                                  </tr>
-                                </thead>
+                            <div className="left">
+                              <div>
+                                {openIds.includes(cat.category_id) ? (
+                                  <IoChevronUpOutline size={18} />
+                                ) : (
+                                  <ChevronRight size={18} />
+                                )}
+                              </div>
 
-                                <tbody>
-                                  {cat.subcategories.map((sub, sIdx) => (
-                                    <Draggable
-                                      draggableId={`sub-${sub.sub_category_id}`}
-                                      index={sIdx}
-                                      key={sub.sub_category_id}
-                                    >
-                                      {(provided) => (
-                                        <>
-                                          <tr
-                                            ref={provided.innerRef}
-                                            {...provided.draggableProps}
-                                            {...provided.dragHandleProps}
-                                            className={
-                                              sub.status !== "active"
-                                                ? "inactive-row"
-                                                : ""
-                                            }
-                                            onClick={() =>
-                                              toggleOpenSubcategory(
-                                                sub.sub_category_id
-                                              )
-                                            }
-                                            
-                                          >
-                                            <td>
-                                              {sub.sub_category_name}
-                                            </td>
+                              <div className="category_heading">
+                                <h2 className="category_name">
+                                  {cat.category_name}
+                                </h2>
+                              </div>
+                            </div>
 
-                                            <td>
-                                              <label className="switch">
-                                               <input
-  type="checkbox"
-  checked={sub.status === "active"}
-  onClick={(e) => e.stopPropagation()}
-  onChange={() =>
-    handleToggleStatus(
-      cat.category_id,
-      sub.sub_category_id
-    )
-  }
-/>
+                            <div
+                              className="right d-flex"
+                              style={{ columnGap: "1rem" }}
+                            >
+                              <label className="switch">
+                                <input
+                                  type="checkbox"
+                                  checked={cat.status === "active"}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onChange={() =>
+                                    handleToggleStatus(cat.category_id)
+                                  }
+                                />
+                                <span></span>
+                              </label>
 
-                                                <span></span>
-                                              </label>
-                                            </td>
+                              <div
+                                className="edit"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openEditModal({
+                                    type: "category",
+                                    catId: cat.category_id,
+                                    name: cat.category_name,
+                                    status: cat.status,
+                                  });
+                                }}
+                              >
+                                <FaRegEdit size={15} />
+                              </div>
 
-                                            <td
-                                              style={{
-                                                textAlign: "center",
-                                                display:'flex',
-                                                justifyContent:'center',
-                                                alignItems:"center",
-                                                marginTop:"0.5rem",
-                                                columnGap:"1rem"
-                                              }}
-                                            >
-                                              <span
-                                                className="edit"
-                                                onClick={() =>
-                                                 openEditModal({
-                                                    type: "sub_category",
-                                                    catId: cat.category_id,
-                                                    subId:
-                                                      sub.sub_category_id,
-                                                    value:
-                                                      sub.sub_category_name,
-                                                  }) ||
-                                                  setShowEditModal(true)
+                              <div
+                                className="delete"
+                                onClick={() =>
+                                  handledeleteCategory(cat.category_id)
+                                }
+                              >
+                                <MdDeleteOutline size={15} />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* SUBCATEGORY */}
+                          {openIds.includes(cat.category_id) && (
+                            <Droppable
+                              droppableId={`sub-${cat.category_id}`}
+                              type="SUBCATEGORY"
+                            >
+                              {(provided) => (
+                                <div
+                                  ref={provided.innerRef}
+                                  {...provided.droppableProps}
+                                  className="subcategory-wrap"
+                                >
+                                  <table className="my-table">
+                                    <thead>
+                                      <tr>
+                                        <th style={{ width: "40%" }}>
+                                          Subcategory
+                                        </th>
+                                        <th>Status</th>
+                                        <th style={{ textAlign: "center" }}>
+                                          Actions
+                                        </th>
+                                      </tr>
+                                    </thead>
+
+                                    <tbody>
+                                      {cat.subcategories.map((sub, sIdx) => (
+                                        <Draggable
+                                          draggableId={`sub-${sub.sub_category_id}`}
+                                          index={sIdx}
+                                          key={sub.sub_category_id}
+                                        >
+                                          {(provided) => (
+                                            <>
+                                              <tr
+                                                ref={provided.innerRef}
+                                                {...provided.draggableProps}
+                                                {...provided.dragHandleProps}
+                                                className={
+                                                  sub.status !== "active"
+                                                    ? "inactive-row"
+                                                    : ""
                                                 }
-                                              >
-                                                <FaRegEdit size={15} />
-                                              </span>
-
-                                              <span
-                                                className="delete"
-                                                // style={{ marginLeft: "8px" }}
                                                 onClick={() =>
-                                                  handledeleteSubCategory(
-                                                    cat.category_id,
+                                                  toggleOpenSubcategory(
                                                     sub.sub_category_id
                                                   )
                                                 }
                                               >
-                                                <MdDeleteOutline size={15} />
-                                              </span>
-                                            </td>
-                                            
-                                          </tr>
-             
-                                        
-{openIdssubcategory.includes(sub.sub_category_id) && (
-  <Droppable
-    droppableId={`srv-${sub.sub_category_id}`}
-    type="SERVICE"
-  >
-    {(provided) => (
-      <>
-      <tr>
-        <td colSpan="3">
-          <div
-            className="services-block"
-            ref={provided.innerRef}
-            {...provided.droppableProps}
-          >
-           
-            <div className="services-list">
+                                                <td>{sub.sub_category_name}</td>
 
-              {sub.services.map((ser, i) => {
-  if (!ser?.id) return null;
+                                                <td>
+                                                  <label
+                                                    className="switch"
+                                                    style={{
+                                                      cursor: "pointer",
+                                                    }}
+                                                  >
+                                                    <input
+                                                      type="checkbox"
+                                                      checked={
+                                                        sub.status === "active"
+                                                      }
+                                                      onClick={(e) =>
+                                                        e.stopPropagation()
+                                                      }
+                                                      onChange={() =>
+                                                        handleToggleStatus(
+                                                          cat.category_id,
+                                                          sub.sub_category_id
+                                                        )
+                                                      }
+                                                    />
+                                                    <span></span>
+                                                  </label>
+                                                </td>
 
-  return (
-    <Draggable
-      draggableId={`srv-${ser.id}`}
-      index={i}
-      key={ser.id}
-    >
-      {(provided) => (
-        <div
-          ref={provided.innerRef}
-          {...provided.draggableProps}
-          {...provided.dragHandleProps}
-          className="service-item"
-        >
-          <div className="dot"></div>
+                                                <td
+                                                  style={{
+                                                    textAlign: "center",
+                                                    display: "flex",
+                                                    justifyContent: "center",
+                                                    gap: "1rem",
+                                                  }}
+                                                >
+                                                  <span
+                                                    className="edit"
+                                                    onClick={() =>
+                                                      openEditModal({
+                                                        type: "sub_category",
+                                                        catId: cat.category_id,
+                                                        subId:
+                                                          sub.sub_category_id,
+                                                        name: sub.sub_category_name,
+                                                        status: sub.status,
+                                                      }) ||
+                                                      setShowEditModal(true)
+                                                    }
+                                                  >
+                                                    <FaRegEdit size={15} />
+                                                  </span>
 
-          <div style={{ flex: 1 }}>
-            {ser.title}
-          </div>
+                                                  <span
+                                                    className="delete"
+                                                    onClick={() =>
+                                                      handledeleteSubCategory(
+                                                        cat.category_id,
+                                                        sub.sub_category_id
+                                                      )
+                                                    }
+                                                  >
+                                                    <MdDeleteOutline
+                                                      size={15}
+                                                    />
+                                                  </span>
+                                                </td>
+                                              </tr>
 
-          <label className="switch">
-            <input
-              type="checkbox"
-              checked={ser.status === "active"}
-              onChange={() =>
-                handleToggleStatus(
-                  cat.category_id,
-                  sub.sub_category_id,
-                  ser.id
-                )
-              }
-            />
-            <span></span>
-          </label>
-           <td
-                                              style={{
-                                                textAlign: "center",
-                                                display:'flex',
-                                                justifyContent:'center',
-                                                alignItems:"center",
-                                                // marginTop:"0.5rem",
-                                                columnGap:"1rem"
-                                              }}
-                                            >
-                                              <span
-                                                className="edit"
-                                                onClick={() =>
-                                               
-    openEditModal({
-      type: "service",
-      catId: cat.category_id,
-      subId: sub.sub_category_id,
-      serviceId: ser.id,
-      value: ser.title,
-    }) ||
-                                                  setShowEditModal(true)
-                                                }
-                                              >
-                                                <FaRegEdit size={15} />
-                                              </span>
+                                              {/* SERVICES */}
+                                              {openIdssubcategory.includes(
+                                                sub.sub_category_id
+                                              ) && (
+                                                <Droppable
+                                                  droppableId={`srv-${sub.sub_category_id}`}
+                                                  type="SERVICE"
+                                                >
+                                                  {(provided) => (
+                                                    <tr>
+                                                      <td colSpan="3">
+                                                        <div
+                                                          ref={
+                                                            provided.innerRef
+                                                          }
+                                                          {...provided.droppableProps}
+                                                          className="services-block"
+                                                        >
+                                                          {sub.services.map(
+                                                            (ser, i) => (
+                                                              <Draggable
+                                                                draggableId={`srv-${ser.id}`}
+                                                                index={i}
+                                                                key={ser.id}
+                                                              >
+                                                                {(provided) => (
+                                                                  <div
+                                                                    ref={
+                                                                      provided.innerRef
+                                                                    }
+                                                                    {...provided.draggableProps}
+                                                                    {...provided.dragHandleProps}
+                                                                    className="service-item"
+                                                                  >
+                                                                    <div className="dot"></div>
 
-                                              <span
-                                                className="delete"
-                                                // style={{ marginLeft: "8px" }}
-                                                onClick={() =>
-                                                 deleteService(
-                                                    cat.category_id,
-                                                    sub.sub_category_id,
-                                                    ser.id,
-                                                  )
-                                                }
-                                              >
-                                                <MdDeleteOutline size={15} />
-                                              </span>
-                                            </td>
-                                           
-        </div>
-      )}
-    </Draggable>
-  );
-})}
+                                                                    <div
+                                                                      style={{
+                                                                        flex: 1,
+                                                                      }}
+                                                                    >
+                                                                      {
+                                                                        ser.title
+                                                                      }
+                                                                    </div>
 
+                                                                    <label
+                                                                      className="switch"
+                                                                      style={{
+                                                                        cursor:
+                                                                          "pointer",
+                                                                      }}
+                                                                    >
+                                                                      <input
+                                                                        type="checkbox"
+                                                                        checked={
+                                                                          ser.status ===
+                                                                          "active"
+                                                                        }
+                                                                        onChange={() =>
+                                                                          handleToggleStatus(
+                                                                            cat.category_id,
+                                                                            sub.sub_category_id,
+                                                                            ser.id
+                                                                          )
+                                                                        }
+                                                                      />
+                                                                      <span></span>
+                                                                    </label>
+                                                                    <div
+                                                                      style={{
+                                                                        textAlign:
+                                                                          "center",
+                                                                        display:
+                                                                          "flex",
+                                                                        justifyContent:
+                                                                          "center",
+                                                                        gap: "1rem",
+                                                                      }}
+                                                                    >
+                                                                      <span
+                                                                        className="edit"
+                                                                        onClick={() =>
+                                                                          openEditModal(
+                                                                            {
+                                                                              type: "service",
+                                                                              catId:
+                                                                                cat.category_id,
+                                                                              subId:
+                                                                                sub.sub_category_id,
+                                                                              serviceId:
+                                                                                ser.id,
+                                                                              name: ser.title,
+                                                                              status:
+                                                                                ser.status,
+                                                                            }
+                                                                          ) ||
+                                                                          setShowEditModal(
+                                                                            true
+                                                                          )
+                                                                        }
+                                                                      >
+                                                                        <FaRegEdit
+                                                                          size={
+                                                                            15
+                                                                          }
+                                                                        />
+                                                                      </span>
 
-              {provided.placeholder}
-            </div>
-          </div>
-        </td>
+                                                                      <span
+                                                                        className="delete"
+                                                                        onClick={() =>
+                                                                          deleteService(
+                                                                            cat.category_id,
+                                                                            sub.sub_category_id,
+                                                                            ser.id
+                                                                          )
+                                                                        }
+                                                                      >
+                                                                        <MdDeleteOutline
+                                                                          size={
+                                                                            15
+                                                                          }
+                                                                        />
+                                                                      </span>
+                                                                    </div>
+                                                                  </div>
+                                                                )}
+                                                              </Draggable>
+                                                            )
+                                                          )}
 
-      </tr>
-      <tr><td>          <button
-  onClick={() =>
-    openCreateModal("service", cat.category_id, sub.sub_category_id)
-  }
->
-  New Service
-</button></td></tr></>
-    )}
-  </Droppable>
-)}
+                                                          {provided.placeholder}
+                                                        </div>
+                                                        <button
+                                                        onClick={() =>
+                                                          openCreateModal(
+                                                            "service",
+                                                            cat.category_id,
+                                                            sub.sub_category_id
+                                                          )
+                                                        }
+                                                      >
+                                                        add services
+                                                      </button>
 
-                                        </>
-                                      )}
-                                    </Draggable>
-                                  ))}
+                                                      </td>
+                                                       
+                                                    </tr>
+                                                  )}
+                                                </Droppable>
+                                              )}
+                                            </>
+                                          )}
+                                        </Draggable>
+                                      ))}
 
-                                  {provided.placeholder}
-                                </tbody>
-                              </table>
-                            </div>
+                                      {provided.placeholder}
+                                    </tbody>
+                                  </table>
 
-                           
- <button onClick={() => openCreateModal("sub_category", cat.category_id)}>
-  New Subcategory
-</button>
-                          </div>
-                        )}
-                      </Droppable>
-                    )}
-                  </div>
-                )}
-              </Draggable>
-            ))} */}
-
-
-            {/* add new code here  */}
-{loading || data.categories.length === 0 ? (
-  <div style={{ textAlign: "center", padding: "2rem" }}>
-    <div className="loader">Loading...</div>
-  </div>
-) : (
-  data.categories.map((cat, cIdx) => (
-    <Draggable
-      draggableId={`cat-${cat.category_id}`}
-      index={cIdx}
-      key={cat.category_id}
-    >
-      {(provided) => (
-        <div
-          ref={provided.innerRef}
-          {...provided.draggableProps}
-          {...provided.dragHandleProps}
-          className="category-card"
-        >
-          {/* CATEGORY ROW */}
-          <div
-            className="category-row"
-            onClick={() => toggleOpen(cat.category_id)}
-          >
-            <div className="left">
-              <div>
-                {openIds.includes(cat.category_id) ? (
-                  <IoChevronUpOutline size={18} />
-                ) : (
-                  <ChevronRight size={18} />
-                )}
-              </div>
-
-              <div className="category_heading">
-                <h2 className="category_name">
-                  {cat.category_name}
-                </h2>
-              </div>
-            </div>
-
-            <div className="right d-flex" style={{ columnGap: "1rem" }}>
-              <label className="switch">
-                <input
-                  type="checkbox"
-                  checked={cat.status === "active"}
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={() =>
-                    handleToggleStatus(cat.category_id)
-                  }
-                />
-                <span></span>
-              </label>
-
-              <div
-                className="edit"
-                onClick={() =>
-                  openEditModal({
-                    type: "category",
-                    catId: cat.category_id,
-                    value: cat.category_name,
-                  }) || setShowEditModal(true)
-                }
-              >
-                <FaRegEdit size={15} />
-              </div>
-
-              <div
-                className="delete"
-                onClick={() =>
-                  handledeleteCategory(cat.category_id)
-                }
-              >
-                <MdDeleteOutline size={15} />
-              </div>
-            </div>
-          </div>
-
-          {/* SUBCATEGORY */}
-          {openIds.includes(cat.category_id) && (
-            <Droppable
-              droppableId={`sub-${cat.category_id}`}
-              type="SUBCATEGORY"
-            >
-              {(provided) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  className="subcategory-wrap"
-                >
-                  <table className="my-table">
-                    <thead>
-                      <tr>
-                        <th style={{ width: "40%" }}>
-                          Subcategory
-                        </th>
-                        <th>Status</th>
-                        <th style={{ textAlign: "center" }}>
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {cat.subcategories.map((sub, sIdx) => (
-                        <Draggable
-                          draggableId={`sub-${sub.sub_category_id}`}
-                          index={sIdx}
-                          key={sub.sub_category_id}
-                        >
-                          {(provided) => (
-                            <>
-                              <tr
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                className={
-                                  sub.status !== "active"
-                                    ? "inactive-row"
-                                    : ""
-                                }
-                                onClick={() =>
-                                  toggleOpenSubcategory(
-                                    sub.sub_category_id
-                                  )
-                                }
-                              >
-                                <td>
-                                  {sub.sub_category_name}
-                                </td>
-
-                                <td>
-                                  <label className="switch">
-                                    <input
-                                      type="checkbox"
-                                      checked={
-                                        sub.status === "active"
-                                      }
-                                      onClick={(e) =>
-                                        e.stopPropagation()
-                                      }
-                                      onChange={() =>
-                                        handleToggleStatus(
-                                          cat.category_id,
-                                          sub.sub_category_id
-                                        )
-                                      }
-                                    />
-                                    <span></span>
-                                  </label>
-                                </td>
-
-                                <td
-                                  style={{
-                                    textAlign: "center",
-                                    display: "flex",
-                                    justifyContent: "center",
-                                    gap: "1rem",
-                                  }}
-                                >
-                                  <span
-                                    className="edit"
+                                  <button
                                     onClick={() =>
-                                      openEditModal({
-                                        type: "sub_category",
-                                        catId:
-                                          cat.category_id,
-                                        subId:
-                                          sub.sub_category_id,
-                                        value:
-                                          sub.sub_category_name,
-                                      }) ||
-                                      setShowEditModal(true)
-                                    }
-                                  >
-                                    <FaRegEdit size={15} />
-                                  </span>
-
-                                  <span
-                                    className="delete"
-                                    onClick={() =>
-                                      handledeleteSubCategory(
-                                        cat.category_id,
-                                        sub.sub_category_id
+                                      openCreateModal(
+                                        "sub_category",
+                                        cat.category_id
                                       )
                                     }
                                   >
-                                    <MdDeleteOutline size={15} />
-                                  </span>
-                                </td>
-                              </tr>
-
-                              {/* SERVICES */}
-                              {openIdssubcategory.includes(
-                                sub.sub_category_id
-                              ) && (
-                                <Droppable
-                                  droppableId={`srv-${sub.sub_category_id}`}
-                                  type="SERVICE"
-                                >
-                                  {(provided) => (
-                                    <tr>
-                                      <td colSpan="3">
-                                        <div
-                                          ref={provided.innerRef}
-                                          {...provided.droppableProps}
-                                          className="services-block"
-                                        >
-                                          {sub.services.map(
-                                            (ser, i) => (
-                                              <Draggable
-                                                draggableId={`srv-${ser.id}`}
-                                                index={i}
-                                                key={ser.id}
-                                              >
-                                                {(provided) => (
-                                                  <div
-                                                    ref={
-                                                      provided.innerRef
-                                                    }
-                                                    {...provided.draggableProps}
-                                                    {...provided.dragHandleProps}
-                                                    className="service-item"
-                                                  >
-                                                    <div className="dot"></div>
-
-                                                    <div
-                                                      style={{
-                                                        flex: 1,
-                                                      }}
-                                                    >
-                                                      {ser.title}
-                                                    </div>
-
-                                                    <label className="switch">
-                                                      <input
-                                                        type="checkbox"
-                                                        checked={
-                                                          ser.status ===
-                                                          "active"
-                                                        }
-                                                        onChange={() =>
-                                                          handleToggleStatus(
-                                                            cat.category_id,
-                                                            sub.sub_category_id,
-                                                            ser.id
-                                                          )
-                                                        }
-                                                      />
-                                                      <span></span>
-                                                    </label>
-                                                  </div>
-                                                )}
-                                              </Draggable>
-                                            )
-                                          )}
-
-                                          {provided.placeholder}
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  )}
-                                </Droppable>
+                                    New Subcategory
+                                  </button>
+                                </div>
                               )}
-                            </>
+                            </Droppable>
                           )}
-                        </Draggable>
-                      ))}
+                        </div>
+                      )}
+                    </Draggable>
+                  ))
+                )}
 
-                      {provided.placeholder}
-                    </tbody>
-                  </table>
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
 
+          <button className="create-root">
+            <LayoutGrid /> Create New Root Category
+          </button>
+
+          {/* EDIT MODAL */}
+
+
+          {showModal && (
+            <div className="modal-overlay">
+              <div className="modal-box">
+                <h4>
+                  {modalData.name
+                    ? "Edit"
+                    : "Create"}{" "}
+                  {modalData.type.replace("_", " ")}
+                </h4>
+
+                {/* NAME */}
+                <input
+                  className="form-control mb-2"
+                  placeholder="Enter name"
+                  value={modalData.name}
+                  onChange={(e) =>
+                    setModalData({ ...modalData, name: e.target.value })
+                  }
+                />
+
+                {/* STATUS */}
+                <select
+                  className="form-select"
+                  value={modalData.status}
+                  onChange={(e) =>
+                    setModalData({ ...modalData, status: e.target.value })
+                  }
+                >
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+
+                <div className="mt-3 text-end">
                   <button
-                    onClick={() =>
-                      openCreateModal(
-                        "sub_category",
-                        cat.category_id
-                      )
-                    }
+                    className="btn btn-secondary me-2"
+                    onClick={() => setShowModal(false)}
                   >
-                    New Subcategory
+                    Cancel
+                  </button>
+                  <button className="btn btn-primary" onClick={handleSaveModal}>
+                    Save
                   </button>
                 </div>
-              )}
-            </Droppable>
+              </div>
+            </div>
           )}
         </div>
-      )}
-    </Draggable>
-  ))
-)}
-
-            {provided.placeholder}
-          </div>
-        )}
-      </Droppable>
-
-      <button className="create-root">
-        <LayoutGrid /> Create New Root Category
-      </button>
-
-      {/* EDIT MODAL */}
-      {/* {showEditModal && (
-        <div className="modal-overlay">
-          <div className="modal-box">
-            <h4>Edit</h4>
-            <input
-              className="form-control"
-              value={editData.value}
-              onChange={(e) =>
-                setEditData({ ...editData, value: e.target.value })
-              }
-            />
-            <div className="mt-3 text-end">
-              <button
-                className="btn btn-secondary me-2"
-                onClick={() => setShowEditModal(false)}
-              >
-                Cancel
-              </button>
-              <button className="btn btn-primary" onClick={handleSaveEdit}>
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
-      {showModal && (
-  <div className="modal-overlay">
-    <div className="modal-box">
-      <h4>
-        {modalData.value ? "Edit" : "Create"}{" "}
-        {modalData.type.replace("_", " ")}
-      </h4>
-
-      <input
-        className="form-control"
-        value={modalData.value}
-        onChange={(e) =>
-          setModalData({ ...modalData, value: e.target.value })
-        }
-      />
-
-      <div className="mt-3 text-end">
-        <button
-          className="btn btn-secondary me-2"
-          onClick={() => setShowModal(false)}
-        >
-          Cancel
-        </button>
-        <button className="btn btn-primary" onClick={handleSaveModal}>
-          Save
-        </button>
-      </div>
+      </DragDropContext>
     </div>
-  </div>
-)}
-
-    </div>
-  </DragDropContext>
-</div>
-
   );
 };
 
 export default OrderService;
-
-

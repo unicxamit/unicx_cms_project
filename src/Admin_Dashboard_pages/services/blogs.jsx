@@ -643,7 +643,7 @@ const Blogs = () => {
             )}
 
             {/* Blog Title */}
-            <div className="d-flex" style={{ columnGap: "1rem" }}>
+            <div >
               <input
                 className="form-control"
                 style={{ marginBottom: "2rem" }}
@@ -652,58 +652,7 @@ const Blogs = () => {
                 value={formData.title}
                 onChange={handleChange}
               />
-              {/* <input
-            className="form-control "
-            style={{ marginBottom:"2rem"}}
-         name='image'
-  type="file" 
-  // accept="image/*"
- 
-  onChange={(e) => setImage(e.target.files[0])}
-/> */}
-
-              {/* IMAGE SECTION */}
-              {/* <div className="mb-3">
-                <label className="form-label">Blog Image</label>
-
-                
-                {imagePreview && !images && (
-                  <div className="mb-2">
-                    <img
-                      src={imagePreview}
-                      alt="Blog"
-                      style={{
-                        width: "150px",
-                        height: "150px",
-                        objectFit: "cover",
-                        borderRadius: "8px",
-                        display: "block",
-                        marginBottom: "10px",
-                      }}
-                    />
-
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => setImagePreview("")}
-                    >
-                      Remove Image
-                    </button>
-                  </div>
-                )}
-
-                
-                {!imagePreview && (
-                  <input
-                    className="form-control"
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    onChange={(e) => setImages([...e.target.files])}
-                  />
-                )}
-              </div> */}
-
+              
               <div className="mb-3">
                 <label className="form-label">Blog Images</label>
 

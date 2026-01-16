@@ -5,7 +5,7 @@ const api = axios.create({
   // Change this baseURL to your local backend server URL
   // When deploying, you'll change this to your deployed backend URL (e.g., 'https://api.unicx.in')
   // baseURL: "http://localhost:5000/api/v1"
-  baseURL:"https://preventing-pre-casinos-ear.trycloudflare.com/api/v1"  ,
+  baseURL:"https://geography-bias-conscious-bargains.trycloudflare.com/api/v1"  ,
   // headers: { 'Content-Type': 'application/json' }
 });
 

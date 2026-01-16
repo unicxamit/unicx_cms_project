@@ -328,13 +328,19 @@ const filteredCategories = categories?.filter(cat =>
   </thead>
 
   <tbody>
-  {loading && filteredCategories?.length === 0 ? (
-    <tr>
-      <td colSpan="5" align="center">
+  {loading ? (
+    <div>
+      <div colSpan="5" align="center">
         <div className="loader">Loading...</div>
-      </td>
-    </tr>
-  )  : (
+      </div>
+    </div>
+  ) : filteredCategories?.length === 0 ? (
+  <div>
+    <div colSpan="5" align="center">
+      No category found
+    </div>
+  </div>
+)  : (
     filteredCategories.map((cat, index) => (
       <tr key={cat._id}>
         <td>

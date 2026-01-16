@@ -980,7 +980,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Form, Button } from "react-bootstrap";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { Editor } from "primereact/editor";
 
 import {
@@ -998,7 +998,7 @@ const ServiceDetailsPage = () => {
   const [loading, setLoading] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [message, setMessage] = useState("");
-
+  const navigate=useNavigate();
   // 🔥 Images (backend structure)
   const [images, setImages] = useState([]);       // existing cloudinary URLs
   const [newImages, setNewImages] = useState([]); // newly selected files
@@ -1172,6 +1172,7 @@ const ServiceDetailsPage = () => {
       const res = await addServiceDetails(payload);
       setMessage(res?.message || "ServiceDetails created successfully");
       fetchServiceDetails();
+      navigate("/admin/services/sub-sub-services")
     } catch (err) {
       console.error("Create Error:", err);
     } finally {
@@ -1209,6 +1210,7 @@ const ServiceDetailsPage = () => {
       const res = await updateServiceDetails(id, payload);
       setMessage(res?.message || "ServiceDetails updated successfully");
       fetchServiceDetails();
+      navigate("/admin/services/sub-sub-services")
     } catch (err) {
       console.error("Update Error:", err);
     } finally {
@@ -1313,13 +1315,13 @@ const ServiceDetailsPage = () => {
                   </Button>
                 </div>
               )}
-{section.imageIndex === null && (
+
   <Form.Control
     type="file"
     className="mt-2"
     onChange={(e) => handleSectionImage(index, e.target.files[0])}
   />
-)}
+
           </div>
         ))}
 

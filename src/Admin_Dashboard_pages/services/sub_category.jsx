@@ -315,13 +315,19 @@ const handleToggleStatus = async (id) => {
           </tr>
         </thead>
        <tbody>
-  {loading || categories.length === 0 ? (
-    <tr>
-      <td colSpan="7" style={{ textAlign: "center" }}>
+  {loading  ? (
+    <div>
+      <div colSpan="7" style={{ textAlign: "center" }}>
         <div className="loader">Loading...</div>
-      </td>
-    </tr>
-  ) : (
+      </div>
+    </div>
+  ) : subCategories?.length === 0 ? (
+  <div>
+    <div colSpan="5" align="center">
+      No Subcategory found
+    </div>
+  </div>
+) : (
     subCategories.map((subCat, index) => {
       const categoryName = subCat?.category?.[0]?.name || "-";
 

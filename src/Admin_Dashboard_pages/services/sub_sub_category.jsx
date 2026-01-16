@@ -470,12 +470,18 @@ value={filterCategory}
             <th width="180">Actions</th>
           </tr>
         </thead>
-         {loading && subSubCategories.length === 0 ?(
+         {loading  ?(
          
       <div colSpan="5" align="center">
         <div className="loader">Loading...</div>
      
-    </div>):(
+    </div>):finalFiltered?.length === 0 ? (
+ 
+    <div colSpan="5" align="center">
+      No category found
+    </div>
+
+) :(
           <tbody>
           {finalFiltered.map((item, index) => {
              const categoryName = item?.category?.[0]?.name || "-";
